@@ -784,3 +784,15 @@ def test_an_installed_app_can_be_pulled_to_refresh():
     assert "dialog[open]" in pull and ".menu-list:not(.hidden)" in pull
     assert "input, textarea, select" in pull and "#map" in pull
     assert "el.scrollTop > 0" in pull
+
+
+def test_booths_are_listed_a_to_z_the_way_a_person_reads():
+    js = _script(build_studio.render(_snapshot(_booth("Spain"))))
+    # Case- and accent-blind, so BRUNCHCOT sits among the B's and a booth
+    # added by hand takes its place rather than trailing at the end.
+    assert "new Intl.Collator(undefined, { sensitivity: 'base', numeric: true })" in js
+    rail = js[js.index("  function visibleBooths() {"):js.index("  function visibleDishes() {")]
+    assert "alphabetical(boothRows())" in rail
+    picker = js[js.index("  function refreshBoothOptions() {"):]
+    picker = picker[:picker.index("\n  }\n")]
+    assert "alphabetical(boothRows()" in picker

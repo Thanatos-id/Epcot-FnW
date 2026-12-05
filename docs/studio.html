@@ -1442,6 +1442,19 @@ pre.cmd { background: var(--bg); border: 1px solid var(--line); padding: var(--s
 
   function itemRows() { return DATA.items.concat(state.added.items); }
   function boothRows() { return DATA.booths.concat(state.added.booths); }
+
+  // Booths are listed A-Z wherever the Studio lists them, the way a person
+  // reads a list: capitals with lowercase (BRUNCHCOT among the B's, not ahead
+  // of them), accented letters with their plain ones, numbers by value. A
+  // booth added by hand takes its place in the order rather than trailing at
+  // the end. The sort is stable, so two booths with one name keep file order.
+  var BOOTH_ORDER = new Intl.Collator(undefined, { sensitivity: 'base', numeric: true });
+  function alphabetical(booths, nameOf) {
+    nameOf = nameOf || function (b) { return valueOf(b, 'name'); };
+    return booths.slice().sort(function (a, b) {
+      return BOOTH_ORDER.compare(String(nameOf(a) || ''), String(nameOf(b) || ''));
+    });
+  }
   function dishesOf(boothName) {
     return itemRows().filter(function (i) { return i.booth === boothName; });
   }
@@ -1915,7 +1928,7 @@ pre.cmd { background: var(--bg); border: 1px solid var(--line); padding: var(--s
   // only change is one corrected dish still has to be findable, or the
   // filter cannot answer the question it exists to answer.
   function visibleBooths() {
-    return boothRows().filter(function (booth) {
+    return alphabetical(boothRows()).filter(function (booth) {
       var dishes = dishesOf(booth.name);
       if (state.unplacedOnly && positionOf(booth)) return false;
       if (state.editedOnly && !isRowChanged(booth) && !dishes.some(isRowChanged)) return false;
@@ -4187,7 +4200,7 @@ pre.cmd { background: var(--bg); border: 1px solid var(--line); padding: var(--s
   function refreshBoothOptions() {
     var picker = document.getElementById('add-booth');
     picker.innerHTML = '';
-    boothRows().forEach(function (b) {
+    alphabetical(boothRows(), function (b) { return b.name; }).forEach(function (b) {
       var o = document.createElement('option');
       o.value = b.name;
       o.textContent = b.name;
