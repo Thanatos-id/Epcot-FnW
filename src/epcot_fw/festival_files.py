@@ -37,6 +37,7 @@ import re
 import uuid
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlparse
 
 FESTIVALS_DIR = Path(__file__).resolve().parents[2] / "data" / "festivals"
 
@@ -230,6 +231,33 @@ def _agree_with_category(row: dict[str, Any]) -> None:
         row["dietary_tags"] = sorted(tags)
 
 
+def _studio_photo_source(image_url: str | None, season: int | None) -> dict[str, Any] | None:
+    """The credit for a photo linked or uploaded in the Studio.
+
+    A photo from Disney's guide gets its credit from `festival photos`; one
+    pasted into the Studio arrives as a bare link. It still has to say whose
+    it is and link somewhere, so the credit comes from the host serving it
+    (pipeline/photo_source.py, the same rule the database festival uses), the
+    link is that site's front page because the Studio does not record the
+    article, and the season is the year the upload path is stamped with, or
+    the festival's own when the link carries none.
+    """
+    if not image_url:
+        return None
+    # Here rather than at the top: photo_source also serves the database
+    # festival, and these files are read where no database is set up.
+    from epcot_fw.pipeline.photo_source import photo_credit, photo_season
+
+    site = urlparse(image_url).netloc or None
+    return {
+        "credit": photo_credit(image_url),
+        "site": site,
+        "season": photo_season(image_url) or season,
+        "page_url": f"https://{site}/" if site else None,
+        "via": "studio",
+    }
+
+
 def apply_entries(
     directory: Path,
     menu_items: list[dict[str, Any]],
@@ -252,6 +280,10 @@ def apply_entries(
     booths_path = directory / "booths.json"
     items_payload, item_rows = _read(items_path, "menu_items")
     booths_payload, booth_rows = _read(booths_path, "booths")
+
+    meta_path = directory / "festival.json"
+    meta = json.loads(meta_path.read_text()) if meta_path.exists() else {}
+    season = meta.get("menu_season") or meta.get("year")
 
     booth_index = {row.get("name"): row for row in booth_rows if row.get("name")}
     for raw in booths:
@@ -312,6 +344,13 @@ def apply_entries(
         for field in _ITEM_FIELDS:
             if field in raw:
                 row[field] = raw[field]
+        # A new photo replaces the old one's credit; no photo, no credit.
+        if "image_url" in raw:
+            source = _studio_photo_source(raw["image_url"], season)
+            if source:
+                row["image_source"] = source
+            else:
+                row.pop("image_source", None)
         # "Coming soon" stops being true the moment a price is entered.
         if row.get("price_usd") is not None:
             row.pop("price_note", None)
