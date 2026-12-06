@@ -356,3 +356,23 @@ def test_a_dish_added_in_the_studio_has_the_shape_of_a_researched_one(workspace)
     row = next(i for i in json.loads((workspace["dir"] / "menu_items.json").read_text())["menu_items"]
                if i["name"] == "Seasonal Red Wine")
     assert row["dietary_tags"] == [] and row["alcohol_kind"] is None
+
+
+def test_a_photo_linked_in_the_studio_is_credited_to_the_site_serving_it(workspace):
+    """A pasted photo link carries no credit of its own; the file gets one
+    from the host, with a link and a season, so the photo checks pass."""
+    items_path = workspace["dir"] / "menu_items.json"
+    first = json.loads(items_path.read_text())["menu_items"][0]
+    url = "https://www.disneyfoodblog.com/wp-content/uploads/2025/11/DFB-Hot-Cocoa.jpg"
+    _apply(workspace, {"festival": KEY, "menu_items": [
+        {"booth_name": first["booth_name"], "name": first["name"], "image_url": url}]})
+    row = next(i for i in json.loads(items_path.read_text())["menu_items"] if i["name"] == first["name"])
+    assert row["image_url"] == url
+    assert row["image_source"]["credit"] == "Disney Food Blog"
+    assert row["image_source"]["page_url"] == "https://www.disneyfoodblog.com/"
+    assert row["image_source"]["season"] == 2025
+    # Taking the photo off takes its credit with it.
+    _apply(workspace, {"festival": KEY, "menu_items": [
+        {"booth_name": first["booth_name"], "name": first["name"], "image_url": None}]})
+    row = next(i for i in json.loads(items_path.read_text())["menu_items"] if i["name"] == first["name"])
+    assert not row.get("image_url") and "image_source" not in row
