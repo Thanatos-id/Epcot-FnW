@@ -746,8 +746,7 @@
       "name": "Blake’s Hard Cider Co. Nocturna Hard Cider",
       "public_id": "206ea3ae-0390-5425-814c-a5a16a3630b3",
       "description": null,
-      "price_usd": null,
-      "price_note": "Coming soon",
+      "price_usd": 6.25,
       "category": "alcoholic_beverage",
       "dietary_tags": [
         "contains_alcohol"
@@ -758,7 +757,9 @@
       "status": "confirmed-2026",
       "stroll": false,
       "sources": [
-        "disney-parks-blog-2026-holidays"
+        "disney-parks-blog-2026-holidays",
+        "disney-wdw-menus-2026-holidays",
+        "datw-2026-holidays-drinks"
       ]
     },
     {
@@ -806,8 +807,7 @@
       "name": "Beer Flight",
       "public_id": "709c786a-34a1-5862-aeb2-8953064620ee",
       "description": null,
-      "price_usd": null,
-      "price_note": "Coming soon",
+      "price_usd": 13.5,
       "category": "alcoholic_beverage",
       "dietary_tags": [
         "contains_alcohol"
@@ -818,7 +818,9 @@
       "status": "confirmed-2026",
       "stroll": false,
       "sources": [
-        "disney-parks-blog-2026-holidays"
+        "disney-parks-blog-2026-holidays",
+        "disney-wdw-menus-2026-holidays",
+        "datw-2026-holidays-drinks"
       ]
     },
     {
@@ -1229,8 +1231,7 @@
       "name": "Salted Chai Bolle",
       "public_id": "41799f7f-add7-5d00-ade1-826d93a6be59",
       "description": null,
-      "price_usd": null,
-      "price_note": "Coming soon",
+      "price_usd": 5.49,
       "category": "food",
       "dietary_tags": [],
       "flavor_tags": [
@@ -1241,7 +1242,9 @@
       "status": "confirmed-2026",
       "stroll": false,
       "sources": [
-        "disney-parks-blog-2026-holidays"
+        "disney-parks-blog-2026-holidays",
+        "wdwnt-2026-holidays-review",
+        "datw-2026-holidays-drinks"
       ],
       "image_url": "https://disneyparksblog.com/app/uploads/2026/11/2026-WDW-FOTH-Foodie-Guide-ChaiBolle.jpg",
       "image_source": {
@@ -2081,8 +2084,7 @@
       "name": "Frozen Merry Punch with Ole Smoky Blackberry Moonshine",
       "public_id": "326ede66-c44f-5f46-91b5-b2b267adcbb7",
       "description": "Minute Maid Strawberry Smoothie Mix, cranberry juice, and raspberry syrup topped with sprinkles With Ole Smoky Blackberry Moonshine.",
-      "price_usd": null,
-      "price_note": "Coming soon",
+      "price_usd": 18.0,
       "category": "alcoholic_beverage",
       "dietary_tags": [
         "contains_alcohol"
@@ -2093,7 +2095,9 @@
       "status": "confirmed-2026",
       "stroll": false,
       "sources": [
-        "disney-parks-blog-2026-holidays"
+        "disney-parks-blog-2026-holidays",
+        "wdwnt-2026-holidays-review",
+        "datw-2026-holidays-drinks"
       ],
       "image_url": "https://disneyparksblog.com/app/uploads/2026/11/2026-WDW-FOTH-Foodie-Guide-BerryPunch.jpg",
       "image_source": {
@@ -4136,8 +4140,7 @@
       "name": "Mallow Drop Latte with Baileys Original Irish Cream Liqueur",
       "public_id": "6bd5da93-debc-5397-aa88-7fb7ff097ba5",
       "description": "Espresso, dark mocha sauce, and toasted marshmallow syrup topped with whipped cream, mocha swirl, and graham cracker crumbs, served hot or iced With Baileys Original Irish Cream Liqueur. Sold at Joffrey's Coffee & Tea Company, The American Adventure.",
-      "price_usd": null,
-      "price_note": "Coming soon",
+      "price_usd": 15.99,
       "category": "alcoholic_beverage",
       "dietary_tags": [
         "contains_alcohol"
@@ -4148,7 +4151,9 @@
       "status": "confirmed-2026",
       "stroll": false,
       "sources": [
-        "disney-parks-blog-2026-holidays"
+        "disney-parks-blog-2026-holidays",
+        "dfb-2026-holidays-coffees",
+        "wdwnt-2026-holidays-review"
       ],
       "image_url": "https://disneyparksblog.com/app/uploads/2026/11/2026-WDW-FOTH-Foodie-Guide-JoffreysLattes-2.jpg",
       "image_source": {
@@ -4190,8 +4195,7 @@
       "name": "Candy Cane Latte with Baileys Original Irish Cream Liqueur",
       "public_id": "cb3bb4b4-2794-5214-839e-50799a200c20",
       "description": "Espresso, peppermint syrup, and vanilla syrup topped with whipped cream and candy cane pieces, served hot or iced With Baileys Original Irish Cream Liqueur. Sold at Joffrey's Coffee & Tea Company, Near Disney Traders.",
-      "price_usd": null,
-      "price_note": "Coming soon",
+      "price_usd": 15.99,
       "category": "alcoholic_beverage",
       "dietary_tags": [
         "contains_alcohol"
@@ -4202,7 +4206,9 @@
       "status": "confirmed-2026",
       "stroll": false,
       "sources": [
-        "disney-parks-blog-2026-holidays"
+        "disney-parks-blog-2026-holidays",
+        "disney-wdw-menus-2026-holidays",
+        "dfb-2026-holidays-coffees"
       ],
       "image_url": "https://disneyparksblog.com/app/uploads/2026/11/2026-WDW-FOTH-Foodie-Guide-JoffreysLattes-3.jpg",
       "image_source": {
@@ -4246,8 +4252,7 @@
       "name": "Berry Merry Snowball Latte with Grey Goose Vodka",
       "public_id": "fc4d4950-7085-54a8-9b31-306162b25d58",
       "description": "Espresso, almond syrup, and raspberry syrup topped with whipped cream and raspberry swirl, served hot or iced With Grey Goose Vodka. Sold at Joffrey's Coffee & Tea Company, Between United Kingdom and Canada.",
-      "price_usd": null,
-      "price_note": "Coming soon",
+      "price_usd": 15.99,
       "category": "alcoholic_beverage",
       "dietary_tags": [
         "contains_alcohol",
@@ -4259,7 +4264,8 @@
       "status": "confirmed-2026",
       "stroll": false,
       "sources": [
-        "disney-parks-blog-2026-holidays"
+        "disney-parks-blog-2026-holidays",
+        "dfb-2026-holidays-coffees"
       ],
       "image_url": "https://disneyparksblog.com/app/uploads/2026/11/2026-WDW-FOTH-Foodie-Guide-JoffreysLattes-1.jpg",
       "image_source": {
@@ -4303,8 +4309,7 @@
       "name": "Sugar Sleigh Bells Latte with Baileys Original Irish Cream Liqueur",
       "public_id": "a82b1413-4806-5734-9533-02e32b909167",
       "description": "Espresso, caramel sauce, and almond syrup topped with whipped cream and Merry Sugar sprinkles, served hot or iced With Baileys Original Irish Cream Liqueur. Sold at Joffrey's Coffee & Tea Company, World Discovery.",
-      "price_usd": null,
-      "price_note": "Coming soon",
+      "price_usd": 15.99,
       "category": "alcoholic_beverage",
       "dietary_tags": [
         "contains_alcohol",
@@ -4316,7 +4321,9 @@
       "status": "confirmed-2026",
       "stroll": false,
       "sources": [
-        "disney-parks-blog-2026-holidays"
+        "disney-parks-blog-2026-holidays",
+        "disney-wdw-menus-2026-holidays",
+        "dfb-2026-holidays-coffees"
       ],
       "image_url": "https://disneyparksblog.com/app/uploads/2026/11/2026-WDW-FOTH-Foodie-Guide-JoffreysLattes-4.jpg",
       "image_source": {
