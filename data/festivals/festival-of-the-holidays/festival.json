@@ -9,7 +9,7 @@
   "menu_season": 2026,
   "official_url": "https://disneyworld.disney.go.com/events-tours/epcot/epcot-international-festival-of-the-holidays/",
   "researched_at": "2026-11-10",
-  "summary": "The official 2026 menus, read from Disney's Foodie Guide (published Nov 12), with 98 new dishes across 20 Holiday Kitchens. Prices come from Disney's posted menus as reported on Nov 20-21 and cross-checked across four sites; 164 of 176 dishes are priced, and the 12 Disney hasn't priced yet show Coming soon. Dish photos are Disney's own.",
+  "summary": "The official 2026 menus, read from Disney's Foodie Guide (published Nov 12), with 98 new dishes across 20 Holiday Kitchens. Prices come from Disney's posted menus, cross-checked across several sites; every dish is priced. Dish photos are Disney's own.",
   "location_notes": [
     "Kitchen locations are Disney's own 'Location:' lines. A kitchen in a pavilion that also hosts a Food & Wine marketplace is pinned on that marketplace's pin at 'anchored' precision, and says so in `pinned_from`; Refreshment Outpost, Tangierine Café, Swirled Showcase and La Poutinerie are the same venues as in Food & Wine and reuse their pins.",
     "Left unplaced because nothing pins them closely: kitchens on the walkways and near Disney Traders, Port of Entry and the Odyssey, the carts, Connections, Sunshine Seasons and Refreshment Station."
@@ -59,9 +59,36 @@
       "published": "2025-11-13",
       "url": "https://disneyparksblog.com/wdw/disney-eats-epcot-international-festival-of-the-holidays-foodie-guide-2025/",
       "used_for": "The first pass of this festival, before the 2026 guide was published. Replaced by the 2026 guide; kept as a fallback photo source."
+    },
+    "disney-wdw-menus-2026-holidays": {
+      "title": "Walt Disney World festival menus: Holiday Hearth Desserts and the Joffrey's Coffee & Tea Company kiosks in Showcase Plaza and World Discovery",
+      "publisher": "Walt Disney World",
+      "url": "https://disneyworld.disney.go.com/dining/epcot/odyssey/menus/snack/",
+      "read": "2026-12-06",
+      "used_for": "Prices for the Holiday Hearth Nocturna cider and beer flight, and the Candy Cane and Sugar Sleigh Bells lattes with Baileys."
+    },
+    "dfb-2026-holidays-coffees": {
+      "title": "REVIEW: You Have Only 33 Days to Try These NEW Disney World Coffees",
+      "publisher": "Disney Food Blog",
+      "published": "2026-11-27",
+      "url": "https://www.disneyfoodblog.com/2026/11/27/review-you-have-only-33-days-to-try-these-new-disney-world-coffees/",
+      "used_for": "Prices for the four spirited Joffrey's lattes. It is the only source for the Berry Merry Snowball Latte with Grey Goose at $15.99, the price Disney's menus give every other spirited Joffrey's drink."
+    },
+    "datw-2026-holidays-drinks": {
+      "title": "EPCOT Festival of the Holidays Drinks: 2026 Guide",
+      "publisher": "Drinking Around the World",
+      "url": "https://drinkingaroundtheworld.com/epcot-festival-of-the-holidays-drinks/",
+      "used_for": "Price cross-check, from Disney's posted menus as of Nov 29."
+    },
+    "wdwnt-2026-holidays-review": {
+      "title": "REVIEW: ALL Food & Beverages at 2026 EPCOT Festival of the Holidays",
+      "publisher": "WDW News Today",
+      "published": "2026-11-27",
+      "url": "https://wdwnt.com/2026/11/review-all-food-beverages-at-2026-epcot-festival-of-the-holidays/",
+      "used_for": "Prices for Norway's Salted Chai Bolle and the spirited Frozen Merry Punch, and a cross-check for the Mallow Drop Latte with Baileys."
     }
   },
-  "next_step": "Twelve dishes still show Coming soon (four Season's Eatings dishes, the Holiday Hearth beer flight and Nocturna cider, Norway's Salted Chai Bolle, and the five spirited drinks). Add each price in the Studio once Disney posts it; a dish with a price drops its 'Coming soon' by itself.",
+  "next_step": "Every dish is priced. Correct a price in the Studio if Disney changes one.",
   "photo_pages": [
     {
       "url": "https://disneyparksblog.com/wdw/disney-eats-foodie-guide-to-epcot-international-festival-of-the-holidays/",
@@ -70,5 +97,5 @@
   ],
   "photo_pages_note": "Read by `epcot-fw festival photos`. The 2026 photos are already attached, straight from the guide's own cards.",
   "stroll_label": "Cookie Stroll",
-  "price_note": "Prices from Disney's posted menus as reported Nov 20-21, 2026, cross-checked across WDWNT, BlogMickey, DVC Shop and WDW Prep School. A beer or cider sold in two sizes carries its smaller-size price. Dishes without a posted price keep price_note 'Coming soon'."
+  "price_note": "Prices from Disney's posted menus as reported Nov 20-21, 2026, cross-checked across WDWNT, BlogMickey, DVC Shop and WDW Prep School; the last eight were added Dec 6 from Disney's own menu pages, Disney Food Blog, WDW News Today and Drinking Around the World. A beer or cider sold in two sizes carries its smaller-size price."
 }
