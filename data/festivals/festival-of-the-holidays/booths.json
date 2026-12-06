@@ -181,10 +181,9 @@
       "public_id": "d3edf41b-38ff-5f2c-be76-5465f471b0bc",
       "category": "festival_location",
       "location_description": "The American Adventure",
-      "latitude": 28.367782,
-      "longitude": -81.549857,
-      "location_precision": "anchored",
-      "pinned_from": "Food & Wine 2026: Hops & Barley",
+      "latitude": 28.367625,
+      "longitude": -81.548998,
+      "location_precision": "mapped",
       "sources": [
         "disney-parks-blog-2026-holidays"
       ]
@@ -194,10 +193,9 @@
       "public_id": "94447efd-5ee8-55e0-9a46-af24ecbd2913",
       "category": "festival_location",
       "location_description": "The American Adventure",
-      "latitude": 28.367782,
-      "longitude": -81.549857,
-      "location_precision": "anchored",
-      "pinned_from": "Food & Wine 2026: Hops & Barley",
+      "latitude": 28.367962,
+      "longitude": -81.549933,
+      "location_precision": "mapped",
       "sources": [
         "disney-parks-blog-2026-holidays"
       ]
@@ -207,10 +205,9 @@
       "public_id": "174b3723-9e8b-5ddf-815c-c9ded752d117",
       "category": "holiday_kitchen",
       "location_description": "The American Adventure",
-      "latitude": 28.367782,
-      "longitude": -81.549857,
-      "location_precision": "anchored",
-      "pinned_from": "Food & Wine 2026: Hops & Barley",
+      "latitude": 28.367815,
+      "longitude": -81.54984,
+      "location_precision": "mapped",
       "sources": [
         "disney-parks-blog-2026-holidays"
       ]
@@ -220,10 +217,9 @@
       "public_id": "25f2e09f-c167-5b35-88ef-168d8a5efd54",
       "category": "festival_location",
       "location_description": "The American Adventure",
-      "latitude": 28.367782,
-      "longitude": -81.549857,
-      "location_precision": "anchored",
-      "pinned_from": "Food & Wine 2026: Hops & Barley",
+      "latitude": 28.367987,
+      "longitude": -81.550022,
+      "location_precision": "mapped",
       "sources": [
         "disney-parks-blog-2026-holidays"
       ]
