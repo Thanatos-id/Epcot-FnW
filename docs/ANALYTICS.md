@@ -50,17 +50,24 @@ The root map + sheet home isn't tracked as a screen — it's always visible, not
 Keep this table in sync when a new page or mutation point is added. If it drifts, the numbers in
 Studio stop meaning what this file says they mean.
 
-## Studio's Insights tab
+## Studio's App insights
 
-`docs/studio.html` has an Insights tab that reads a handful of aggregates back from PostHog's
-Query API — daily/weekly active devices, average session length, top screens, a wishlist-size
-distribution, and note/itinerary/task creation counts over the trailing 30 days.
+Studio has an **App insights** dialog (⋯ menu → *App insights*) that reads a handful of aggregates
+back from PostHog's Query API: active devices (7 and 30 days), average session length, average
+wishlist size, wishlist adds, notes created, itineraries saved, tasks added, feedback sent, and the
+top screens, all over the trailing 30 days.
 
-It asks for a **scoped, read-only** PostHog personal API key the first time it's opened, and keeps
-it in that browser's `localStorage` only. **Never put this key in the HTML itself** —
-`docs/studio.html` is published to GitHub Pages with no auth (see `docs/WORKFLOW.md`), so anything
-baked into the page is visible to anyone with the URL. Create the key in PostHog's project settings,
-scoped to read-only access on this one project, and paste it into Studio once per browser.
+**It lives in the template, not the page.** `docs/studio.html` is a build output, so the dialog is
+defined in `tools/data_ledger/build_studio.py`. Editing `studio.html` directly gets overwritten by
+the next rebuild (that is how the first version of this was lost).
 
-If Studio ever needs re-pointing at a different PostHog project, the key is the only thing to
-change — clear it from `localStorage` (the tab prompts again) and paste the new one.
+The first time it's opened it asks for a PostHog project ID, a region (US or EU), and a **read-only
+personal API key** (Settings → Personal API keys, with read access to *Query* only, scoped to this
+one project). They're saved in the same browser-only store as the GitHub token and Claude key
+(`epcot-studio-secrets-v1` in `localStorage`), so they're never in an export and never in the page.
+**Never put the key in the HTML itself**: `docs/studio.html` is published to GitHub Pages with no
+auth (see `docs/WORKFLOW.md`), so anything baked into the page is visible to anyone with the URL.
+
+The queries are HogQL strings at the top of the insights block in `build_studio.py`. If a number
+shows `-`, the matching event hasn't been sent yet. To re-point Studio at a different project,
+use *Forget key* in the dialog and connect again.

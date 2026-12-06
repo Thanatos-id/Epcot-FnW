@@ -584,6 +584,7 @@ pre.cmd { background: var(--bg); border: 1px solid var(--line); padding: var(--s
       <button type="button" role="menuitem" class="mobile-only" id="menu-map">Map</button>
       <button type="button" role="menuitem" id="connections-btn">Connections</button>
       <button type="button" role="menuitem" id="history-btn">Publish history</button>
+      <button type="button" role="menuitem" id="insights-btn">App insights</button>
       <button type="button" role="menuitem" id="help-btn">How this works</button>
       <a role="menuitem" href="index.html">Open the ledger</a>
       <a role="menuitem" href="survey.html">In-park GPS survey</a>
@@ -682,7 +683,7 @@ pre.cmd { background: var(--bg); border: 1px solid var(--line); padding: var(--s
       <li><b>Export</b> downloads one changeset. <code>epcot-fw studio apply</code> publishes its photos and merges the rest into the curated files that override the crawl.</li>
       <li>A dish's <b>name</b> is how a correction finds it again, so a rename travels as a rename, with both names.</li>
     </ol>
-    <p class="meta">Snapshot built Nov 21, 2026. Prices are US dollars; a blank price means no source has published one.</p>
+    <p class="meta">Snapshot built Dec 6, 2026. Prices are US dollars; a blank price means no source has published one.</p>
     <div class="dialog-actions"><button type="button" class="primary" id="help-close">Done</button></div>
   </div>
 </dialog>
@@ -825,6 +826,44 @@ pre.cmd { background: var(--bg); border: 1px solid var(--line); padding: var(--s
     <p id="history-lede"></p>
     <ul class="changes" id="history-list"></ul>
     <div class="dialog-actions"><button type="button" class="primary" id="history-close">Done</button></div>
+  </div>
+</dialog>
+
+<dialog id="insights-dialog" class="wide">
+  <div class="dialog-body">
+    <h2>App insights</h2>
+    <p>How people use the Epcot Events app, read live from PostHog. Anonymous and aggregate: counts and screen names, never notes or task text. What is tracked is listed in <b>docs/ANALYTICS.md</b>.</p>
+    <div id="insights-results" class="hidden">
+      <div class="tallies" id="insights-tallies"></div>
+      <p class="dialog-note" id="insights-screens" style="margin-top:var(--s3)"></p>
+      <p class="dialog-note" id="insights-updated" style="margin-top:var(--s2)"></p>
+    </div>
+    <p class="dialog-note" id="insights-status" style="margin-top:var(--s3)"></p>
+    <form id="insights-form" autocomplete="off" class="hidden">
+      <label class="label" for="insights-project">PostHog project ID</label>
+      <input type="text" id="insights-project" autocomplete="off" spellcheck="false" data-1p-ignore data-lpignore="true" data-form-type="other" placeholder="e.g. 12345" />
+      <label class="label" for="insights-key" style="margin-top:var(--s4)">Personal API key</label>
+      <input type="text" class="secret" id="insights-key" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-1p-ignore data-lpignore="true" data-form-type="other" placeholder="phx_…" />
+      <label class="label" for="insights-region" style="margin-top:var(--s4)">Region</label>
+      <select id="insights-region">
+        <option value="us">US cloud</option>
+        <option value="eu">EU cloud</option>
+      </select>
+      <p class="dialog-note" style="margin-top:var(--s3)">
+        Kept in this browser only, like the other connections. In PostHog, open
+        <b>Settings → Personal API keys</b> and create a key with read access to <b>Query</b> and nothing else, scoped to
+        this one project. The project ID is the number in your PostHog URL.
+      </p>
+      <div class="dialog-actions">
+        <button type="submit" class="primary" id="insights-connect">Connect</button>
+      </div>
+    </form>
+    <div class="dialog-actions">
+      <button type="button" class="danger hidden" id="insights-forget">Forget key</button>
+      <button type="button" class="hidden" id="insights-refresh">Refresh</button>
+      <span style="flex:1 1 auto"></span>
+      <button type="button" class="primary" id="insights-close">Done</button>
+    </div>
   </div>
 </dialog>
 
@@ -4103,6 +4142,149 @@ pre.cmd { background: var(--bg); border: 1px solid var(--line); padding: var(--s
     });
   });
   document.getElementById('history-close').addEventListener('click', function () { closeDialog(historyDialog); });
+
+  // ---------- app insights (PostHog) ----------
+  // Reads a few aggregates about the iOS app back from PostHog's Query API.
+  // The personal API key is a secret like the others: kept in this browser
+  // under SECRETS_KEY, never built into the page (it is published with no
+  // login) and never part of an export. See docs/ANALYTICS.md for the events
+  // these queries assume. Event properties arrive as strings or numbers, so
+  // numeric ones go through toFloat64OrZero rather than being averaged raw.
+  var insightsDialog = document.getElementById('insights-dialog');
+  var INSIGHTS_HOSTS = { us: 'https://us.posthog.com', eu: 'https://eu.posthog.com' };
+  var INSIGHTS_QUERIES = {
+    activeDevices7d:
+      "SELECT count(DISTINCT person_id) FROM events WHERE timestamp > now() - INTERVAL 7 DAY",
+    activeDevices30d:
+      "SELECT count(DISTINCT person_id) FROM events WHERE timestamp > now() - INTERVAL 30 DAY",
+    avgSessionMinutes30d:
+      "SELECT round(avg(toFloat64OrZero(toString(properties.durationSeconds))) / 60, 1) FROM events " +
+      "WHERE event = 'session.ended' AND timestamp > now() - INTERVAL 30 DAY",
+    avgWishlistSize30d:
+      "SELECT round(avg(toFloat64OrZero(toString(properties.wishlistCount))), 1) FROM events " +
+      "WHERE event = 'wishlist.itemAdded' AND timestamp > now() - INTERVAL 30 DAY",
+    wishlistAdds30d:
+      "SELECT count() FROM events WHERE event = 'wishlist.itemAdded' AND timestamp > now() - INTERVAL 30 DAY",
+    notesCreated30d:
+      "SELECT count() FROM events WHERE event = 'note.created' AND timestamp > now() - INTERVAL 30 DAY",
+    itinerariesSaved30d:
+      "SELECT count() FROM events WHERE event = 'itinerary.saved' AND timestamp > now() - INTERVAL 30 DAY",
+    tasksAdded30d:
+      "SELECT count() FROM events WHERE event = 'task.added' AND timestamp > now() - INTERVAL 30 DAY",
+    feedback30d:
+      "SELECT count() FROM events WHERE event = 'feedback.sent' AND timestamp > now() - INTERVAL 30 DAY",
+    topScreens30d:
+      "SELECT toString(properties.screen) AS screen, count() AS views FROM events " +
+      "WHERE event = 'screen.viewed' AND timestamp > now() - INTERVAL 30 DAY " +
+      "GROUP BY screen ORDER BY views DESC LIMIT 6"
+  };
+  function insightsStatus(text, tone) {
+    var el = document.getElementById('insights-status');
+    el.textContent = text;
+    el.className = 'dialog-note' + (tone ? ' ' + tone : '');
+  }
+  function insightsProblem(err) {
+    if (err.status === 401 || err.status === 403) return 'PostHog did not accept the key. It needs read access to Query on this project.';
+    if (err.status === 404) return 'PostHog could not find that project. Check the project ID and region.';
+    if (!err.status) return 'Could not reach PostHog (or the browser blocked the request). Check the connection and the region.';
+    return 'PostHog said: ' + err.message;
+  }
+  function insightsQuery(hogql) {
+    var s = secrets();
+    var host = INSIGHTS_HOSTS[s.posthogRegion] || INSIGHTS_HOSTS.us;
+    return fetch(host + '/api/projects/' + encodeURIComponent(s.posthogProject) + '/query/', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + s.posthogKey },
+      body: JSON.stringify({ query: { kind: 'HogQLQuery', query: hogql } })
+    }).then(function (r) {
+      return r.json().catch(function () { return null; }).then(function (data) {
+        if (r.ok) return (data && data.results) || [];
+        var err = new Error((data && (data.detail || data.message)) || ('PostHog answered ' + r.status));
+        err.status = r.status;
+        throw err;
+      });
+    });
+  }
+  function insightsConnected() { var s = secrets(); return !!(s.posthogKey && s.posthogProject); }
+  function renderInsights(by) {
+    function one(name) {
+      var rows = by[name];
+      return (rows && rows[0] && rows[0][0] !== null && rows[0][0] !== undefined) ? rows[0][0] : '-';
+    }
+    function tally(label, value) { return '<span class="tally">' + esc(label) + ' <b>' + esc(value) + '</b></span>'; }
+    document.getElementById('insights-tallies').innerHTML =
+      tally('Active devices, 7 days', one('activeDevices7d')) +
+      tally('30 days', one('activeDevices30d')) +
+      tally('Avg session (min)', one('avgSessionMinutes30d')) +
+      tally('Avg wishlist size', one('avgWishlistSize30d')) +
+      tally('Wishlist adds', one('wishlistAdds30d')) +
+      tally('Notes created', one('notesCreated30d')) +
+      tally('Itineraries saved', one('itinerariesSaved30d')) +
+      tally('Tasks added', one('tasksAdded30d')) +
+      tally('Feedback sent', one('feedback30d'));
+    var screens = by.topScreens30d || [];
+    document.getElementById('insights-screens').textContent = screens.length
+      ? 'Top screens: ' + screens.map(function (r) { return r[0] + ' (' + r[1] + ')'; }).join(', ')
+      : 'No screen views yet.';
+    document.getElementById('insights-updated').textContent =
+      'Counts are for the last 30 days unless noted. Updated ' + new Date().toLocaleTimeString() + '.';
+    document.getElementById('insights-results').classList.remove('hidden');
+  }
+  function loadInsights() {
+    var names = Object.keys(INSIGHTS_QUERIES);
+    insightsStatus('Loading…', '');
+    return Promise.all(names.map(function (n) { return insightsQuery(INSIGHTS_QUERIES[n]); })).then(function (all) {
+      var by = {};
+      names.forEach(function (n, i) { by[n] = all[i]; });
+      renderInsights(by);
+      insightsStatus('', '');
+    });
+  }
+  function describeInsights() {
+    var on = insightsConnected();
+    document.getElementById('insights-form').classList.toggle('hidden', on);
+    document.getElementById('insights-forget').classList.toggle('hidden', !on);
+    document.getElementById('insights-refresh').classList.toggle('hidden', !on);
+    if (!on) {
+      document.getElementById('insights-results').classList.add('hidden');
+      insightsStatus('Not connected. Add a read-only PostHog key to see the numbers.', '');
+    }
+  }
+  document.getElementById('insights-btn').addEventListener('click', function () {
+    closeMenu();
+    describeInsights();
+    openDialog(insightsDialog);
+    if (insightsConnected()) loadInsights().catch(function (err) { insightsStatus(insightsProblem(err), 'bad'); });
+  });
+  document.getElementById('insights-close').addEventListener('click', function () { closeDialog(insightsDialog); });
+  document.getElementById('insights-refresh').addEventListener('click', function () {
+    loadInsights().catch(function (err) { insightsStatus(insightsProblem(err), 'bad'); });
+  });
+  document.getElementById('insights-forget').addEventListener('click', function () {
+    setSecret('posthogKey', null);
+    setSecret('posthogProject', null);
+    setSecret('posthogRegion', null);
+    describeInsights();
+  });
+  document.getElementById('insights-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var project = document.getElementById('insights-project').value.trim();
+    var key = document.getElementById('insights-key').value.trim();
+    if (!project || !key) { insightsStatus('Both the project ID and the key are needed.', 'bad'); return; }
+    setSecret('posthogProject', project);
+    setSecret('posthogKey', key);
+    setSecret('posthogRegion', document.getElementById('insights-region').value);
+    insightsStatus('Checking with PostHog…', '');
+    loadInsights().then(function () {
+      document.getElementById('insights-key').value = '';
+      describeInsights();
+    }).catch(function (err) {
+      setSecret('posthogProject', null);
+      setSecret('posthogKey', null);
+      setSecret('posthogRegion', null);
+      insightsStatus(insightsProblem(err), 'bad');
+    });
+  });
 
   document.getElementById('discard').addEventListener('click', function () {
     closeMenu();
