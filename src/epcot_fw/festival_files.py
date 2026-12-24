@@ -130,6 +130,24 @@ def _badges(entry: dict[str, Any], stroll_label: str) -> list[str]:
     return badges
 
 
+def pin_suggestions(key: str, root: Path = FESTIVALS_DIR) -> list[dict[str, Any]]:
+    """Positions proposed for booths nobody has pinned, for the Studio to show.
+
+    A suggestion is not data: it reaches the Studio's review list and nowhere
+    else, and only an accepted one comes back, as an ordinary pin in a
+    changeset. One for a booth that is gone, or that already has a pin of its
+    own (`mapped`), has been answered and is left out.
+    """
+    directory = festival_dir(key, root)
+    _, booths = _read(directory / "booths.json", "booths")
+    _, suggestions = _read(directory / "pin_suggestions.json", "suggestions")
+    waiting = {
+        booth.get("name") for booth in booths
+        if booth.get("is_active") is not False and booth.get("location_precision") != "mapped"
+    }
+    return [s for s in suggestions if s.get("booth") in waiting]
+
+
 def build_snapshot(key: str, root: Path = FESTIVALS_DIR) -> dict[str, Any]:
     """The festival's files read into the shape export_snapshot.py writes.
 
@@ -210,6 +228,7 @@ def build_snapshot(key: str, root: Path = FESTIVALS_DIR) -> dict[str, Any]:
         },
         "meta": meta,
         "booths": booths,
+        "pin_suggestions": pin_suggestions(key, root),
     }
 
 

@@ -1,0 +1,81 @@
+{
+  "suggestions": [
+    {
+      "booth": "Connections Eatery",
+      "latitude": 28.374347,
+      "longitude": -81.548874,
+      "basis": "same-booth",
+      "reason": "Your pin for Connections Eatery in Holidays."
+    },
+    {
+      "booth": "The Deconstructed Dish",
+      "latitude": 28.373217,
+      "longitude": -81.548134,
+      "basis": "nearby",
+      "reason": "The 2026 Arts festival map marks it about 15 m from The Fry Basket at Food & Wine, the closest booth you have pinned. Worth a look on the map."
+    },
+    {
+      "booth": "Figment’s Inspiration Station at The Odyssey",
+      "latitude": 28.372471,
+      "longitude": -81.54796,
+      "basis": "same-spot",
+      "reason": "Your Holidays pin for Holiday Hearth Desserts, which is also at The Odyssey."
+    },
+    {
+      "booth": "Kringla Bakeri Og Kafe",
+      "latitude": 28.370719,
+      "longitude": -81.546836,
+      "basis": "openstreetmap",
+      "reason": "The permanent bakery in Norway, as mapped on OpenStreetMap."
+    },
+    {
+      "booth": "Funnel Cake",
+      "latitude": 28.367987,
+      "longitude": -81.550022,
+      "basis": "same-booth",
+      "reason": "Your pin for Funnel Cake in Holidays."
+    },
+    {
+      "booth": "Vibrante & Vívido",
+      "latitude": 28.368717,
+      "longitude": -81.552352,
+      "basis": "nearby",
+      "reason": "The 2026 Arts festival map marks it beside Belgium at Food & Wine, slightly nearer the France pavilion. Worth a look on the map."
+    },
+    {
+      "booth": "Fictional Victuals",
+      "latitude": 28.371741,
+      "longitude": -81.548559,
+      "basis": "same-spot",
+      "reason": "The 2026 Arts festival map marks it where the Food & Wine map marks Australia. This is your pin for that booth."
+    },
+    {
+      "booth": "Deco Delights",
+      "latitude": 28.371783,
+      "longitude": -81.55002,
+      "basis": "same-spot",
+      "reason": "The 2026 Arts festival map marks it where the Food & Wine map marks Shimmering Sips. This is your pin for that booth."
+    },
+    {
+      "booth": "Pop Eats",
+      "latitude": 28.371997,
+      "longitude": -81.550099,
+      "basis": "same-spot",
+      "reason": "The 2026 Arts festival map marks it where the Food & Wine map marks Forest & Field. This is your pin for that booth."
+    },
+    {
+      "booth": "The Craftsman’s Courtyard",
+      "latitude": 28.372684,
+      "longitude": -81.550376,
+      "basis": "same-spot",
+      "reason": "The 2026 Arts festival map marks it where the Food & Wine map marks Bramblewood Bites. This is your pin for that booth."
+    },
+    {
+      "booth": "Sunshine Seasons",
+      "latitude": 28.373985,
+      "longitude": -81.551937,
+      "basis": "same-booth",
+      "reason": "Your pin for Sunshine Seasons in Holidays."
+    }
+  ]
+}

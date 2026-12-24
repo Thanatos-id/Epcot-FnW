@@ -1,0 +1,137 @@
+{
+  "suggestions": [
+    {
+      "booth": "EPCOT Farmers Feast",
+      "latitude": 28.373954,
+      "longitude": -81.550073,
+      "basis": "nearby",
+      "reason": "The 2026 Flower & Garden festival map marks it at CommuniCore Hall, about 25 m from The Wedge at Food & Wine. The pin it has now is at The Odyssey, which is the wrong building."
+    },
+    {
+      "booth": "Nectar hosted by AdventHealth",
+      "latitude": 28.373574,
+      "longitude": -81.551225,
+      "basis": "nearby",
+      "reason": "The 2026 Flower & Garden festival map marks it about 17 m from Earth Eats at Food & Wine, beside The Land. Worth a look on the map."
+    },
+    {
+      "booth": "Sunshine Seasons",
+      "latitude": 28.373985,
+      "longitude": -81.551937,
+      "basis": "same-booth",
+      "reason": "Your pin for Sunshine Seasons in Holidays."
+    },
+    {
+      "booth": "Beach Grub",
+      "latitude": 28.372684,
+      "longitude": -81.550376,
+      "basis": "same-spot",
+      "reason": "The 2026 Flower & Garden festival map marks it where the Food & Wine map marks Bramblewood Bites. This is your pin for that booth."
+    },
+    {
+      "booth": "Yacht Grub",
+      "latitude": 28.372512,
+      "longitude": -81.550324,
+      "basis": "nearby",
+      "reason": "The 2026 Flower & Garden festival map marks it between Swirled Showcase and Milled & Mulled at Food & Wine, closer to Milled & Mulled. Could be about 30 m off."
+    },
+    {
+      "booth": "BRUNCHCOT",
+      "latitude": 28.373217,
+      "longitude": -81.548134,
+      "basis": "nearby",
+      "reason": "The 2026 Flower & Garden festival map marks it about 12 m from The Fry Basket at Food & Wine, the closest booth you have pinned. Worth a look on the map."
+    },
+    {
+      "booth": "Refreshment Station Hosted by Coca-Cola",
+      "latitude": 28.373855,
+      "longitude": -81.547509,
+      "basis": "same-booth",
+      "reason": "Your pin for Refreshment Station Hosted by Coca-Cola in Holidays. Check this one: the 2026 Flower & Garden and Food & Wine maps both mark it about 110 m away, at the Cool Wash building."
+    },
+    {
+      "booth": "Connections Eatery",
+      "latitude": 28.374347,
+      "longitude": -81.548874,
+      "basis": "same-booth",
+      "reason": "Your pin for Connections Eatery in Holidays."
+    },
+    {
+      "booth": "The Citrus Blossom",
+      "latitude": 28.372471,
+      "longitude": -81.54796,
+      "basis": "same-spot",
+      "reason": "Your Holidays pin for Holiday Hearth Desserts, which is also at The Odyssey."
+    },
+    {
+      "booth": "The Honey Bee-stro Hosted by National Honey Board",
+      "latitude": 28.371997,
+      "longitude": -81.550099,
+      "basis": "same-spot",
+      "reason": "The 2026 Flower & Garden festival map marks it where the Food & Wine map marks Forest & Field. This is your pin for that booth."
+    },
+    {
+      "booth": "Pineapple Promenade",
+      "latitude": 28.371844,
+      "longitude": -81.549746,
+      "basis": "openstreetmap",
+      "reason": "OpenStreetMap has this kitchen here, and it fits the 2026 Flower & Garden festival map to about 15 m."
+    },
+    {
+      "booth": "Trowel & Trellis",
+      "latitude": 28.371741,
+      "longitude": -81.548559,
+      "basis": "same-spot",
+      "reason": "The 2026 Flower & Garden festival map marks it where the Food & Wine map marks Australia. This is your pin for that booth."
+    },
+    {
+      "booth": "Canada Popcorn Cart",
+      "latitude": 28.37166,
+      "longitude": -81.551079,
+      "basis": "openstreetmap",
+      "reason": "The popcorn cart in Canada, as mapped on OpenStreetMap. It now shares the Northern Bloom pin."
+    },
+    {
+      "booth": "Yorkshire County Fish and Chips",
+      "latitude": 28.370266,
+      "longitude": -81.551758,
+      "basis": "openstreetmap",
+      "reason": "The permanent fish and chips window in the United Kingdom, as mapped on OpenStreetMap."
+    },
+    {
+      "booth": "La Isla Fresca",
+      "latitude": 28.368717,
+      "longitude": -81.552352,
+      "basis": "nearby",
+      "reason": "The 2026 Flower & Garden festival map marks it beside Belgium at Food & Wine, slightly nearer the France pavilion. Worth a look on the map."
+    },
+    {
+      "booth": "Block & Hans",
+      "latitude": 28.367962,
+      "longitude": -81.549933,
+      "basis": "same-booth",
+      "reason": "Your pin for Block & Hans in Holidays."
+    },
+    {
+      "booth": "Funnel Cake",
+      "latitude": 28.367987,
+      "longitude": -81.550022,
+      "basis": "same-booth",
+      "reason": "Your pin for Funnel Cake in Holidays."
+    },
+    {
+      "booth": "Sommerfest",
+      "latitude": 28.36807,
+      "longitude": -81.546999,
+      "basis": "openstreetmap",
+      "reason": "The permanent counter in Germany, as mapped on OpenStreetMap. It now shares the Bauernmarkt pin."
+    },
+    {
+      "booth": "Norway Beer Cart",
+      "latitude": 28.370573,
+      "longitude": -81.547067,
+      "basis": "nearby",
+      "reason": "Your Holidays pin for Norway Cart. Probably the same cart under another name."
+    }
+  ]
+}

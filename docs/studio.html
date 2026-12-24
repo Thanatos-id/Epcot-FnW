@@ -449,6 +449,12 @@ select, select.cell-input, select.cell-input.changed {
 .booth-pin.dim span { opacity: 0.55; }
 .booth-pin.active span { width: 18px; height: 18px; background: var(--signal) !important; box-shadow: 0 0 0 1px #000; }
 .booth-pin.draft span { width: 18px; height: 18px; background: var(--signal) !important; border-color: #000; }
+.booth-pin.pending span { background: var(--signal) !important; }
+.booth-pin.suggested span { background: #fff !important; border: 3px solid var(--signal); box-shadow: 0 0 0 1px #000; }
+#pins-dialog .changes { max-height: 52vh; }
+#pins-dialog .changes li.done { opacity: 1; }
+#pins-dialog .changes li.done .what, #pins-dialog .changes li.done .change-detail, #pins-dialog .changes li.done .reason { opacity: 0.55; }
+#pins-dialog .proposal-actions { align-items: center; }
 .leaflet-tooltip.booth-tooltip {
   background: var(--surface); color: var(--ink); border: 1px solid var(--ink); border-radius: 0;
   font-size: 11px; font-weight: 500; padding: 1px 6px; box-shadow: none;
@@ -602,6 +608,7 @@ pre.cmd { background: var(--bg); border: 1px solid var(--line); padding: var(--s
         <button type="button" class="chip" id="chip-unplaced">Not placed</button>
         <button type="button" class="chip" id="chip-edited">Edited</button>
         <button type="button" class="chip" id="chip-added">Added by hand</button>
+        <button type="button" class="chip hidden" id="pins-btn"></button>
       </div>
     </div>
     <div class="booth-list" id="booth-list"></div>
@@ -820,6 +827,22 @@ pre.cmd { background: var(--bg); border: 1px solid var(--line); padding: var(--s
   </div>
 </dialog>
 
+<dialog id="pins-dialog" class="wide">
+  <div class="dialog-body">
+    <h2>Suggested pins</h2>
+    <p>Nothing here is live yet. Accepting a pin makes it an ordinary pending edit: it shows in orange, you can still move or remove it, and it goes live only when you publish.</p>
+    <div class="dialog-actions" style="justify-content:flex-start;margin-top:0">
+      <button type="button" id="pins-map">See them on the map</button>
+      <button type="button" id="pins-accept-all">Accept all</button>
+    </div>
+    <ul class="changes" id="pins-list"></ul>
+    <div class="dialog-actions">
+      <span class="dialog-note" id="pins-progress" style="flex:1 1 auto"></span>
+      <button type="button" class="primary" id="pins-close">Done</button>
+    </div>
+  </div>
+</dialog>
+
 <dialog id="history-dialog">
   <div class="dialog-body">
     <h2>Publish history</h2>
@@ -891,7 +914,7 @@ pre.cmd { background: var(--bg); border: 1px solid var(--line); padding: var(--s
   var TAGS = ["vegetarian", "vegan", "gluten_free", "plant_based", "contains_alcohol", "spicy", "contains_nuts", "contains_shellfish"];
   var FLAVOUR_TAGS = ["sweet", "savory"];
   var ALCOHOL_KINDS = ["beer", "wine", "liquor", "cider"];
-  var FESTIVALS = [{"key": "festival-of-the-arts", "name": "Festival of the Arts", "short": "Arts", "season": "January \u2013 February", "has_data": true, "source": "research", "title": "EPCOT International Festival of the Arts 2027", "note": "First pass from research. The 2027 festival (Jan 15 - Mar 1) has dates but no menus yet, so every Food Studio and dish here is the 2026 festival's, read from Disney's own 2026 Foodie Guide, with 2026 prices from WDWNT's posted menus (MickeyBlog for Gourmet Landscapes). Wonderful Walk of Colorful Cuisine dishes are labelled.", "start": "2027-01-15", "end": "2027-03-01", "year": 2027, "menu_season": 2026, "stroll_label": "Wonderful Walk"}, {"key": "flower-and-garden", "name": "Flower & Garden Festival", "short": "Flower & Garden", "season": "March \u2013 June", "has_data": true, "source": "research", "title": "EPCOT International Flower & Garden Festival 2027", "note": "First pass from research. The 2027 festival (Mar 10 - May 31) has dates but no menus yet, so every Outdoor Kitchen and dish here is the 2026 festival's, read from Disney's own 2026 Foodie Guide, with 2026 prices from BlogMickey and WDWNT where either posted them (14 kitchens had none). EPCOT Farmers Feast's seasonal menus say which season in the description. Garden Graze dishes are labelled.", "start": "2027-03-10", "end": "2027-05-31", "year": 2027, "menu_season": 2026, "stroll_label": "Garden Graze"}, {"key": "food-and-wine", "name": "Food & Wine Festival", "short": "Food & Wine", "season": "August \u2013 November", "has_data": true, "source": "database"}, {"key": "festival-of-the-holidays", "name": "Festival of the Holidays", "short": "Holidays", "season": "November \u2013 December", "has_data": true, "source": "research", "title": "EPCOT International Festival of the Holidays 2026", "note": "The official 2026 menus, read from Disney's Foodie Guide (published Nov 12), with 98 new dishes across 20 Holiday Kitchens. Prices come from Disney's posted menus, cross-checked across several sites; every dish is priced. Dish photos are Disney's own.", "start": "2026-11-27", "end": "2026-12-30", "year": 2026, "menu_season": 2026, "stroll_label": "Cookie Stroll"}];
+  var FESTIVALS = [{"key": "festival-of-the-arts", "name": "Festival of the Arts", "short": "Arts", "season": "January \u2013 February", "has_data": true, "source": "research", "title": "EPCOT International Festival of the Arts 2027", "note": "First pass from research. The 2027 festival (Jan 15 - Mar 1) has dates but no menus yet, so every Food Studio and dish here is the 2026 festival's, read from Disney's own 2026 Foodie Guide, with 2026 prices from WDWNT's posted menus (MickeyBlog for Gourmet Landscapes). Wonderful Walk of Colorful Cuisine dishes are labelled.", "start": "2027-01-15", "end": "2027-03-01", "year": 2027, "menu_season": 2026, "stroll_label": "Wonderful Walk", "pin_suggestions": [{"booth": "Connections Eatery", "latitude": 28.374347, "longitude": -81.548874, "basis": "same-booth", "reason": "Your pin for Connections Eatery in Holidays."}, {"booth": "The Deconstructed Dish", "latitude": 28.373217, "longitude": -81.548134, "basis": "nearby", "reason": "The 2026 Arts festival map marks it about 15 m from The Fry Basket at Food & Wine, the closest booth you have pinned. Worth a look on the map."}, {"booth": "Figment\u2019s Inspiration Station at The Odyssey", "latitude": 28.372471, "longitude": -81.54796, "basis": "same-spot", "reason": "Your Holidays pin for Holiday Hearth Desserts, which is also at The Odyssey."}, {"booth": "Kringla Bakeri Og Kafe", "latitude": 28.370719, "longitude": -81.546836, "basis": "openstreetmap", "reason": "The permanent bakery in Norway, as mapped on OpenStreetMap."}, {"booth": "Funnel Cake", "latitude": 28.367987, "longitude": -81.550022, "basis": "same-booth", "reason": "Your pin for Funnel Cake in Holidays."}, {"booth": "Vibrante & V\u00edvido", "latitude": 28.368717, "longitude": -81.552352, "basis": "nearby", "reason": "The 2026 Arts festival map marks it beside Belgium at Food & Wine, slightly nearer the France pavilion. Worth a look on the map."}, {"booth": "Fictional Victuals", "latitude": 28.371741, "longitude": -81.548559, "basis": "same-spot", "reason": "The 2026 Arts festival map marks it where the Food & Wine map marks Australia. This is your pin for that booth."}, {"booth": "Deco Delights", "latitude": 28.371783, "longitude": -81.55002, "basis": "same-spot", "reason": "The 2026 Arts festival map marks it where the Food & Wine map marks Shimmering Sips. This is your pin for that booth."}, {"booth": "Pop Eats", "latitude": 28.371997, "longitude": -81.550099, "basis": "same-spot", "reason": "The 2026 Arts festival map marks it where the Food & Wine map marks Forest & Field. This is your pin for that booth."}, {"booth": "The Craftsman\u2019s Courtyard", "latitude": 28.372684, "longitude": -81.550376, "basis": "same-spot", "reason": "The 2026 Arts festival map marks it where the Food & Wine map marks Bramblewood Bites. This is your pin for that booth."}, {"booth": "Sunshine Seasons", "latitude": 28.373985, "longitude": -81.551937, "basis": "same-booth", "reason": "Your pin for Sunshine Seasons in Holidays."}]}, {"key": "flower-and-garden", "name": "Flower & Garden Festival", "short": "Flower & Garden", "season": "March \u2013 June", "has_data": true, "source": "research", "title": "EPCOT International Flower & Garden Festival 2027", "note": "First pass from research. The 2027 festival (Mar 10 - May 31) has dates but no menus yet, so every Outdoor Kitchen and dish here is the 2026 festival's, read from Disney's own 2026 Foodie Guide, with 2026 prices from BlogMickey and WDWNT where either posted them (14 kitchens had none). EPCOT Farmers Feast's seasonal menus say which season in the description. Garden Graze dishes are labelled.", "start": "2027-03-10", "end": "2027-05-31", "year": 2027, "menu_season": 2026, "stroll_label": "Garden Graze", "pin_suggestions": [{"booth": "EPCOT Farmers Feast", "latitude": 28.373954, "longitude": -81.550073, "basis": "nearby", "reason": "The 2026 Flower & Garden festival map marks it at CommuniCore Hall, about 25 m from The Wedge at Food & Wine. The pin it has now is at The Odyssey, which is the wrong building."}, {"booth": "Nectar hosted by AdventHealth", "latitude": 28.373574, "longitude": -81.551225, "basis": "nearby", "reason": "The 2026 Flower & Garden festival map marks it about 17 m from Earth Eats at Food & Wine, beside The Land. Worth a look on the map."}, {"booth": "Sunshine Seasons", "latitude": 28.373985, "longitude": -81.551937, "basis": "same-booth", "reason": "Your pin for Sunshine Seasons in Holidays."}, {"booth": "Beach Grub", "latitude": 28.372684, "longitude": -81.550376, "basis": "same-spot", "reason": "The 2026 Flower & Garden festival map marks it where the Food & Wine map marks Bramblewood Bites. This is your pin for that booth."}, {"booth": "Yacht Grub", "latitude": 28.372512, "longitude": -81.550324, "basis": "nearby", "reason": "The 2026 Flower & Garden festival map marks it between Swirled Showcase and Milled & Mulled at Food & Wine, closer to Milled & Mulled. Could be about 30 m off."}, {"booth": "BRUNCHCOT", "latitude": 28.373217, "longitude": -81.548134, "basis": "nearby", "reason": "The 2026 Flower & Garden festival map marks it about 12 m from The Fry Basket at Food & Wine, the closest booth you have pinned. Worth a look on the map."}, {"booth": "Refreshment Station Hosted by Coca-Cola", "latitude": 28.373855, "longitude": -81.547509, "basis": "same-booth", "reason": "Your pin for Refreshment Station Hosted by Coca-Cola in Holidays. Check this one: the 2026 Flower & Garden and Food & Wine maps both mark it about 110 m away, at the Cool Wash building."}, {"booth": "Connections Eatery", "latitude": 28.374347, "longitude": -81.548874, "basis": "same-booth", "reason": "Your pin for Connections Eatery in Holidays."}, {"booth": "The Citrus Blossom", "latitude": 28.372471, "longitude": -81.54796, "basis": "same-spot", "reason": "Your Holidays pin for Holiday Hearth Desserts, which is also at The Odyssey."}, {"booth": "The Honey Bee-stro Hosted by National Honey Board", "latitude": 28.371997, "longitude": -81.550099, "basis": "same-spot", "reason": "The 2026 Flower & Garden festival map marks it where the Food & Wine map marks Forest & Field. This is your pin for that booth."}, {"booth": "Pineapple Promenade", "latitude": 28.371844, "longitude": -81.549746, "basis": "openstreetmap", "reason": "OpenStreetMap has this kitchen here, and it fits the 2026 Flower & Garden festival map to about 15 m."}, {"booth": "Trowel & Trellis", "latitude": 28.371741, "longitude": -81.548559, "basis": "same-spot", "reason": "The 2026 Flower & Garden festival map marks it where the Food & Wine map marks Australia. This is your pin for that booth."}, {"booth": "Canada Popcorn Cart", "latitude": 28.37166, "longitude": -81.551079, "basis": "openstreetmap", "reason": "The popcorn cart in Canada, as mapped on OpenStreetMap. It now shares the Northern Bloom pin."}, {"booth": "Yorkshire County Fish and Chips", "latitude": 28.370266, "longitude": -81.551758, "basis": "openstreetmap", "reason": "The permanent fish and chips window in the United Kingdom, as mapped on OpenStreetMap."}, {"booth": "La Isla Fresca", "latitude": 28.368717, "longitude": -81.552352, "basis": "nearby", "reason": "The 2026 Flower & Garden festival map marks it beside Belgium at Food & Wine, slightly nearer the France pavilion. Worth a look on the map."}, {"booth": "Block & Hans", "latitude": 28.367962, "longitude": -81.549933, "basis": "same-booth", "reason": "Your pin for Block & Hans in Holidays."}, {"booth": "Funnel Cake", "latitude": 28.367987, "longitude": -81.550022, "basis": "same-booth", "reason": "Your pin for Funnel Cake in Holidays."}, {"booth": "Sommerfest", "latitude": 28.36807, "longitude": -81.546999, "basis": "openstreetmap", "reason": "The permanent counter in Germany, as mapped on OpenStreetMap. It now shares the Bauernmarkt pin."}, {"booth": "Norway Beer Cart", "latitude": 28.370573, "longitude": -81.547067, "basis": "nearby", "reason": "Your Holidays pin for Norway Cart. Probably the same cart under another name."}]}, {"key": "food-and-wine", "name": "Food & Wine Festival", "short": "Food & Wine", "season": "August \u2013 November", "has_data": true, "source": "database"}, {"key": "festival-of-the-holidays", "name": "Festival of the Holidays", "short": "Holidays", "season": "November \u2013 December", "has_data": true, "source": "research", "title": "EPCOT International Festival of the Holidays 2026", "note": "The official 2026 menus, read from Disney's Foodie Guide (published Nov 12), with 98 new dishes across 20 Holiday Kitchens. Prices come from Disney's posted menus, cross-checked across several sites; every dish is priced. Dish photos are Disney's own.", "start": "2026-11-27", "end": "2026-12-30", "year": 2026, "menu_season": 2026, "stroll_label": "Cookie Stroll", "pin_suggestions": []}];
   var PUBLISH_REPO = "Thanatos-id/Epcot-FnW";
   var CENTER = [28.3689, -81.5493];
   var ZOOM = 18;
@@ -1780,6 +1803,7 @@ pre.cmd { background: var(--bg); border: 1px solid var(--line); padding: var(--s
   function setDraft(lat, lon) {
     if (!state.drawer) return;
     state.drawer.draft = { latitude: Number(lat.toFixed(6)), longitude: Number(lon.toFixed(6)) };
+    state.drawer.untouched = false;
     renderDrawer();
   }
 
@@ -1800,7 +1824,7 @@ pre.cmd { background: var(--bg); border: 1px solid var(--line); padding: var(--s
         if (existing) { map.removeLayer(existing); delete markers[booth.name]; }
         return;
       }
-      var mode = focus ? (isFocus ? 'active' : 'dim') : '';
+      var mode = focus ? (isFocus ? 'active' : 'dim') : (state.placements[booth.name] ? 'pending' : '');
       var draggable = isFocus && festivalEditable();
       if (!existing) {
         existing = L.marker([pos.lat, pos.lon], { icon: pinIcon(pos.precision, mode), draggable: true });
@@ -1820,6 +1844,8 @@ pre.cmd { background: var(--bg); border: 1px solid var(--line); padding: var(--s
       existing.setIcon(pinIcon(pos.precision, mode));
       if (existing.dragging) { draggable ? existing.dragging.enable() : existing.dragging.disable(); }
     });
+
+    syncSuggestedMarkers(!focus);
 
     if (draft) {
       if (!draftMarker) {
@@ -1860,8 +1886,10 @@ pre.cmd { background: var(--bg); border: 1px solid var(--line); padding: var(--s
     }
 
     var hint = document.getElementById('drawer-hint');
-    hint.classList.toggle('hidden', !booth || !haveLeaflet);
-    hint.textContent = draft ? 'Drag the orange pin to fine-tune it, then Save location.'
+    var suggested = booth ? 0 : openSuggestions().length;
+    hint.classList.toggle('hidden', !haveLeaflet || (!booth && !suggested));
+    hint.textContent = !booth ? 'White pins with an orange ring are suggestions: click one to review it. Solid orange pins are waiting to be published.'
+      : draft ? 'Drag the orange pin to fine-tune it, then Save location.'
       : pos ? 'Click the map, or drag the pin, to move ' + valueOf(booth, 'name') + '.'
       : 'Click the map where ' + (booth ? valueOf(booth, 'name') : 'the booth') + ' stands.';
 
@@ -1890,8 +1918,14 @@ pre.cmd { background: var(--bg); border: 1px solid var(--line); padding: var(--s
       map.invalidateSize();
       var booth = name ? boothByName(name) : null;
       var pos = booth ? positionOf(booth) : null;
+      var draft = state.drawer && state.drawer.booth === name && state.drawer.draft;
+      if (draft) pos = { lat: draft.latitude, lon: draft.longitude };
       if (pos) map.setView([pos.lat, pos.lon], Math.max(map.getZoom(), 19));
-      else if (!name) map.setView(CENTER, ZOOM);
+      else if (!name && state.drawer && state.drawer.fromPins && pinSuggestions().length) {
+        // Every suggested spot in view, accepted ones included, clear of the hint.
+        map.fitBounds(pinSuggestions().map(function (s) { return [s.latitude, s.longitude]; }),
+          { paddingTopLeft: [40, 40], paddingBottomRight: [40, 110] });
+      } else if (!name) map.setView(CENTER, ZOOM);
     };
     if (wasOpen) settleMap(); else setTimeout(settleMap, 240);
     document.getElementById('drawer-close').focus();
@@ -1905,17 +1939,21 @@ pre.cmd { background: var(--bg); border: 1px solid var(--line); padding: var(--s
   }
 
   function shutDrawer() {
+    var backToPins = state.drawer && state.drawer.fromPins;
     state.drawer = null;
     drawerEl.classList.remove('open');
     scrimEl.classList.remove('open');
     drawerEl.setAttribute('inert', '');
     syncMarkers();
     render();
+    if (backToPins) openPins();
   }
 
   function closeDrawer() {
     if (!state.drawer) return;
-    if (!state.drawer.draft) { shutDrawer(); return; }
+    // A suggested pin nobody has moved is not work to lose: it is still in
+    // the list.
+    if (!state.drawer.draft || state.drawer.untouched) { shutDrawer(); return; }
     ask({
       title: 'Discard this pin?',
       message: 'The new position for ' + state.drawer.booth + ' has not been saved.',
@@ -1959,6 +1997,196 @@ pre.cmd { background: var(--bg); border: 1px solid var(--line); padding: var(--s
     // Esc inside one of the dialogs belongs to that dialog.
     if (document.querySelector('dialog[open]')) return;
     closeDrawer();
+  });
+
+  // ---------- suggested pins ----------
+  // Positions worked out ahead of time for booths nobody has pinned yet
+  // (data/festivals/<key>/pin_suggestions.json). They are shown, never
+  // applied: accepting one writes the same state.placements entry dropping a
+  // pin by hand does, so it is pending, revertible and unpublished until
+  // Publish. A suggestion leaves the build once its booth has a pin of its own.
+  var PIN_SKIPS_KEY = 'epcot-studio-pin-skips-v1' + SCOPE;
+  var PIN_BASIS = {
+    'same-booth': ['Same booth', 'surveyed'], 'same-spot': ['Same spot', 'mapped'],
+    'openstreetmap': ['OpenStreetMap', 'mapped'], 'nearby': ['Approximate', 'unplaced']
+  };
+  var pinSkips = (function () {
+    try {
+      var raw = JSON.parse(localStorage.getItem(PIN_SKIPS_KEY) || '{}');
+      return raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
+    } catch (e) { return {}; }
+  })();
+  var suggestedMarkers = {};
+
+  function pinSuggestions() {
+    if (!RESEARCH || !festivalEditable()) return [];
+    return (LOADED.pin_suggestions || []).filter(function (s) {
+      var booth = boothByName(s.booth);
+      return booth && !isDeleted(booth);
+    });
+  }
+  // Tied to the position, so a better suggestion later is asked about again.
+  function suggestionId(s) { return s.latitude + ',' + s.longitude; }
+  function suggestionState(s) {
+    var p = state.placements[s.booth];
+    if (p) return p.latitude === s.latitude && p.longitude === s.longitude ? 'accepted' : 'moved';
+    return pinSkips[s.booth] === suggestionId(s) ? 'skipped' : 'open';
+  }
+  function openSuggestions() {
+    return pinSuggestions().filter(function (s) { return suggestionState(s) === 'open'; });
+  }
+  function acceptSuggestion(s) {
+    state.placements[s.booth] = { latitude: s.latitude, longitude: s.longitude, placed_at: new Date().toISOString() };
+    save();
+  }
+  function setSkipped(s, skipped) {
+    if (skipped) pinSkips[s.booth] = suggestionId(s); else delete pinSkips[s.booth];
+    try { localStorage.setItem(PIN_SKIPS_KEY, JSON.stringify(pinSkips)); } catch (e) { /* asked again next visit */ }
+  }
+  function metresBetween(a, b) {
+    var k = Math.PI / 180;
+    var y = (a.lat - b.lat) * 111195;
+    var x = (a.lon - b.lon) * 111195 * Math.cos(a.lat * k);
+    return Math.round(Math.sqrt(x * x + y * y));
+  }
+
+  function syncSuggestedMarkers(show) {
+    var wanted = {};
+    if (show) openSuggestions().forEach(function (s) { wanted[s.booth] = s; });
+    Object.keys(suggestedMarkers).forEach(function (name) {
+      if (!wanted[name]) { map.removeLayer(suggestedMarkers[name]); delete suggestedMarkers[name]; }
+    });
+    Object.keys(wanted).forEach(function (name) {
+      if (suggestedMarkers[name]) return;
+      var s = wanted[name];
+      var m = L.marker([s.latitude, s.longitude], { icon: pinIcon('mapped', 'suggested'), zIndexOffset: 500 });
+      m.bindTooltip('Suggested: ' + name, { direction: 'top', offset: [0, -10], className: 'booth-tooltip' });
+      m.on('click', function () { showSuggestion(s, !!(state.drawer && state.drawer.fromPins)); });
+      m.addTo(map);
+      suggestedMarkers[name] = m;
+    });
+  }
+
+  // On the map as an unsaved pin: Save location accepts it, wherever it has
+  // been dragged to by then.
+  function showSuggestion(s, fromPins) {
+    select(s.booth);
+    openDrawer(s.booth);
+    state.drawer.draft = { latitude: s.latitude, longitude: s.longitude };
+    state.drawer.untouched = true;
+    state.drawer.fromPins = fromPins;
+    renderDrawer();
+    if (map) map.setView([s.latitude, s.longitude], Math.max(map.getZoom(), 19));
+  }
+
+  function renderPinsButton() {
+    var n = openSuggestions().length;
+    var b = document.getElementById('pins-btn');
+    b.classList.toggle('hidden', !pinSuggestions().length);
+    b.textContent = n ? 'Suggested pins (' + n + ')' : 'Suggested pins';
+    var id = 'pins:' + (LOADED ? LOADED.key : '');
+    if (n) {
+      notify({
+        id: id, label: 'Suggested pins · ' + LOADED.short, scope: LOADED.key,
+        text: 'There are suggested map pins for you to review. Nothing changes until you accept one and publish.',
+        action: { label: 'Review', run: function () { dismissAlert(id); openPins(); } }
+      });
+    } else {
+      var old = findAlert(id);
+      if (old && !old.dismissed) dismissAlert(id);
+    }
+  }
+
+  function renderPins() {
+    var list = document.getElementById('pins-list');
+    var top = list.scrollTop;
+    list.innerHTML = '';
+    var all = alphabetical(pinSuggestions(), function (s) { return s.booth; });
+    all.forEach(function (s) {
+      var booth = boothByName(s.booth);
+      var status = suggestionState(s);
+      var li = document.createElement('li');
+      if (status !== 'open') li.classList.add('done');
+      var what = document.createElement('div');
+      what.className = 'what';
+      var title = document.createElement('span');
+      title.textContent = valueOf(booth, 'name');
+      what.appendChild(title);
+      var basis = PIN_BASIS[s.basis] || PIN_BASIS.nearby;
+      var pill = document.createElement('span');
+      pill.className = 'pill ' + basis[1];
+      pill.textContent = basis[0];
+      what.appendChild(pill);
+      li.appendChild(what);
+
+      var change = document.createElement('div');
+      change.className = 'change-detail';
+      var has = booth.latitude !== null && booth.latitude !== undefined;
+      change.textContent = (has
+        ? 'Moves ' + metresBetween({ lat: Number(booth.latitude), lon: Number(booth.longitude) }, { lat: s.latitude, lon: s.longitude }) +
+          ' m from its borrowed pin → '
+        : 'Not placed → ') + s.latitude.toFixed(5) + ', ' + s.longitude.toFixed(5);
+      li.appendChild(change);
+      var reason = document.createElement('div');
+      reason.className = 'reason';
+      reason.textContent = s.reason;
+      li.appendChild(reason);
+
+      var actions = document.createElement('div');
+      actions.className = 'proposal-actions';
+      if (status === 'open') {
+        actions.appendChild(button('Accept', 'small', function () { acceptSuggestion(s); render(); renderPins(); }));
+        actions.appendChild(button('Skip', 'small', function () { setSkipped(s, true); render(); renderPins(); }));
+        if (haveLeaflet) {
+          actions.appendChild(button('Show on map', 'small', function () { closePins(); showSuggestion(s, true); }));
+        }
+      } else {
+        var note = document.createElement('span');
+        note.className = 'dialog-note';
+        note.textContent = status === 'accepted' ? 'Accepted, waiting to be published'
+          : status === 'moved' ? 'You placed this one yourself, waiting to be published' : 'Skipped';
+        actions.appendChild(note);
+        // Undoing a pin placed by hand belongs to the map, not this list.
+        if (status !== 'moved') {
+          actions.appendChild(button('Undo', 'small', function () {
+            if (status === 'accepted') { delete state.placements[s.booth]; save(); } else setSkipped(s, false);
+            render();
+            renderPins();
+          }));
+        }
+      }
+      li.appendChild(actions);
+      list.appendChild(li);
+    });
+    list.scrollTop = top;
+    var left = openSuggestions().length;
+    document.getElementById('pins-progress').textContent = left ? left + ' of ' + all.length + ' still to review' : 'All reviewed';
+    document.getElementById('pins-accept-all').disabled = !left;
+    document.getElementById('pins-map').classList.toggle('hidden', !haveLeaflet);
+  }
+
+  function openPins() {
+    var d = document.getElementById('pins-dialog');
+    if (d.open) return;
+    renderPins();
+    closeAlerts();
+    openDialog(d);
+  }
+  function closePins() {
+    var d = document.getElementById('pins-dialog');
+    if (d.close) d.close(); else d.removeAttribute('open');
+  }
+  document.getElementById('pins-btn').addEventListener('click', openPins);
+  document.getElementById('pins-close').addEventListener('click', closePins);
+  document.getElementById('pins-accept-all').addEventListener('click', function () {
+    openSuggestions().forEach(acceptSuggestion);
+    render();
+    renderPins();
+  });
+  document.getElementById('pins-map').addEventListener('click', function () {
+    closePins();
+    openDrawer(null);
+    state.drawer.fromPins = true;
   });
 
   // ---------- filtering ----------
@@ -2804,6 +3032,7 @@ pre.cmd { background: var(--bg); border: 1px solid var(--line); padding: var(--s
   function render() {
     renderFestivals();
     renderResearchNote();
+    renderPinsButton();
     var editable = festivalEditable();
     document.getElementById('layout').classList.toggle('hidden', !editable);
     document.getElementById('festival-empty').classList.toggle('hidden', editable);

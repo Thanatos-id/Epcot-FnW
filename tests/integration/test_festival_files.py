@@ -376,3 +376,47 @@ def test_a_photo_linked_in_the_studio_is_credited_to_the_site_serving_it(workspa
         {"booth_name": first["booth_name"], "name": first["name"], "image_url": None}]})
     row = next(i for i in json.loads(items_path.read_text())["menu_items"] if i["name"] == first["name"])
     assert not row.get("image_url") and "image_source" not in row
+
+
+# ---------------------------------------------------------------------------
+# suggested pins
+# ---------------------------------------------------------------------------
+
+
+def _suggest(ws, *booths):
+    (ws["dir"] / "pin_suggestions.json").write_text(json.dumps({"suggestions": [
+        {"booth": b, "latitude": 28.3717, "longitude": -81.5507, "basis": "same-booth", "reason": "Pinned before."}
+        for b in booths
+    ]}))
+
+
+def test_a_suggested_pin_reaches_the_studio_and_changes_no_booth(workspace):
+    before = festival_files.build_snapshot(KEY, workspace["root"])["booths"]
+    _suggest(workspace, "Yukon Holiday Kitchen", "Gone Kitchen", "No Such Booth")
+    snapshot = festival_files.build_snapshot(KEY, workspace["root"])
+    assert [s["booth"] for s in snapshot["pin_suggestions"]] == ["Yukon Holiday Kitchen"]
+    assert snapshot["booths"] == before
+
+
+def test_a_suggestion_is_answered_once_its_booth_has_a_pin_of_its_own(workspace):
+    _suggest(workspace, "Yukon Holiday Kitchen")
+    _apply(workspace, {"festival": KEY, "booths": [
+        {"name": "Yukon Holiday Kitchen", "latitude": 28.3717, "longitude": -81.5507,
+         "location_precision": "mapped"},
+    ], "menu_items": []})
+    assert festival_files.build_snapshot(KEY, workspace["root"])["pin_suggestions"] == []
+
+
+@pytest.mark.parametrize("festival", festival_files.FILE_BACKED)
+def test_shipped_suggestions_name_real_booths_inside_the_park_and_say_why(festival):
+    path = festival_files.FESTIVALS_DIR / festival / "pin_suggestions.json"
+    if not path.exists():
+        pytest.skip("no suggestions for this festival")
+    suggestions = json.loads(path.read_text())["suggestions"]
+    booths = {b["name"] for b in json.loads((path.parent / "booths.json").read_text())["booths"]}
+    assert len({s["booth"] for s in suggestions}) == len(suggestions)
+    for s in suggestions:
+        assert s["booth"] in booths
+        assert 28.366 < s["latitude"] < 28.377 and -81.555 < s["longitude"] < -81.545, s["booth"]
+        assert s["basis"] in {"same-booth", "same-spot", "openstreetmap", "nearby"}
+        assert s["reason"]
