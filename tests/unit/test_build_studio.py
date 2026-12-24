@@ -232,13 +232,15 @@ def test_dropped_pins_are_staged_as_mapped_precision():
 def test_the_page_names_every_other_host_it_touches():
     """Inter comes from Google Fonts with a system-font fallback, so the page
     still reads cleanly offline - it just reads in San Francisco. Map tiles
-    come from two providers. GitHub's API and Anthropic's are where Publish
-    and the assistant send requests, and nothing else is."""
+    come from two providers. GitHub's API, Anthropic's and PostHog's are
+    where Publish, the assistant and App insights send requests, and nothing
+    else is."""
     html = build_studio.render(_snapshot(_booth("France", [_item("Crème Brûlée")])))
     assert 'name="viewport"' in html
     external = re.findall(r'https?://[^"\s\'<>)]+', html)
     allowed = ("arcgisonline.com", "tile.openstreetmap.org", "www.w3.org", "fonts.googleapis.com",
                "fonts.gstatic.com", "api.github.com", "api.anthropic.com", "https://github.com/",
+               "https://us.posthog.com", "https://eu.posthog.com",
                # Links and placeholder text, never requested by the page:
                "platform.claude.com/settings", "disneyparksblog.com/wdw/")
     assert [u for u in external if not any(a in u for a in allowed)] == []
@@ -796,3 +798,23 @@ def test_booths_are_listed_a_to_z_the_way_a_person_reads():
     picker = js[js.index("  function refreshBoothOptions() {"):]
     picker = picker[:picker.index("\n  }\n")]
     assert "alphabetical(boothRows()" in picker
+
+
+def test_suggested_pins_travel_with_their_festival_and_survive_a_re_embed():
+    research = _research()
+    research["festival-of-the-holidays"]["pin_suggestions"] = [
+        {"booth": "Refreshment Outpost", "latitude": 28.37, "longitude": -81.55, "basis": "nearby", "reason": "Why."}]
+    catalog = {f["key"]: f for f in build_studio.festival_catalog(_database_snapshot(), research)}
+    assert catalog["festival-of-the-holidays"]["pin_suggestions"][0]["booth"] == "Refreshment Outpost"
+    page = build_studio.render(_database_snapshot(), festivals=_research())
+    assert build_studio.embed_festivals(page, research) == build_studio.render(_database_snapshot(), festivals=research)
+
+
+def test_a_suggested_pin_only_ever_becomes_an_ordinary_pending_pin():
+    """Shown for review, never applied: the export is built from
+    state.placements alone, and accepting is what puts a pin there."""
+    js = _script(build_studio.render(_snapshot(_booth("Spain")), festivals=_research()))
+    accept = js.split("function acceptSuggestion(s) {")[1].split("\n  }\n")[0]
+    assert "state.placements[s.booth] =" in accept
+    export = js.split("function buildChangeset() {")[1].split("return changeset;")[0]
+    assert "uggestion" not in export

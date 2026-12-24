@@ -109,6 +109,10 @@ per dish, the booth placeable from the map drawer (**Edit pin** → click →
 **Save location**), and dishes or booths addable by hand where the crawl
 found none.
 
+Where a festival has suggested pins, **Suggested pins** above the booth list
+opens them for review: accept, skip, or check one on the map first. An
+accepted pin is a pending edit like any other until you publish.
+
 Edits stay in the browser until exported, so the list can be worked through
 across several sittings. Photos are held in IndexedDB rather than
 localStorage — a handful of camera-roll shots is past that quota — which

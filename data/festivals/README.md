@@ -62,6 +62,26 @@ festival picker shows:
   `status` and `stroll`. It publishes photos to `docs/dish-photos/` the same
   way as for Food & Wine. It does not resolve anything.
 
+## Suggested pins
+
+`pin_suggestions.json` holds positions worked out for booths nobody has pinned
+yet. They are not data: the app's feed never sees them. The Studio lists them
+under **Suggested pins**, and accepting one there makes it an ordinary pending
+pin that goes live on Publish. A suggestion stops showing once its booth has a
+`mapped` pin. `basis` says how good each one is:
+
+- `same-booth`: the same booth is pinned in another festival.
+- `same-spot`: a different booth, pinned in another festival, at the same spot
+  by the festival maps or Disney's "Location:" line.
+- `openstreetmap`: the venue is on OpenStreetMap (© OpenStreetMap contributors).
+- `nearby`: the closest known booth to where the festival map draws this one.
+  Expect it to be 10 to 30 m off.
+
+The festival-map ones came from photos of the 2026 maps on the park's signs.
+All the maps use one drawing, so lining them up shows which Food & Wine booth
+stood where. Predicting Food & Wine's own pins that way was 13 m off in the
+median and 28 m at worst.
+
 ## Photos
 
 ```bash

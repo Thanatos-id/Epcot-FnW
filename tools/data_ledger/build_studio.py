@@ -135,6 +135,8 @@ def _catalog(database: set[str], festivals: dict[str, dict[str, Any]]) -> list[d
                 "year": meta.get("year"),
                 "menu_season": meta.get("menu_season"),
                 "stroll_label": meta.get("stroll_label"),
+                # Shown for review, never applied by the build.
+                "pin_suggestions": research.get("pin_suggestions") or [],
             }
         else:
             entry |= {"has_data": False}
@@ -639,6 +641,12 @@ select, select.cell-input, select.cell-input.changed {
 .booth-pin.dim span { opacity: 0.55; }
 .booth-pin.active span { width: 18px; height: 18px; background: var(--signal) !important; box-shadow: 0 0 0 1px #000; }
 .booth-pin.draft span { width: 18px; height: 18px; background: var(--signal) !important; border-color: #000; }
+.booth-pin.pending span { background: var(--signal) !important; }
+.booth-pin.suggested span { background: #fff !important; border: 3px solid var(--signal); box-shadow: 0 0 0 1px #000; }
+#pins-dialog .changes { max-height: 52vh; }
+#pins-dialog .changes li.done { opacity: 1; }
+#pins-dialog .changes li.done .what, #pins-dialog .changes li.done .change-detail, #pins-dialog .changes li.done .reason { opacity: 0.55; }
+#pins-dialog .proposal-actions { align-items: center; }
 .leaflet-tooltip.booth-tooltip {
   background: var(--surface); color: var(--ink); border: 1px solid var(--ink); border-radius: 0;
   font-size: 11px; font-weight: 500; padding: 1px 6px; box-shadow: none;
@@ -792,6 +800,7 @@ pre.cmd { background: var(--bg); border: 1px solid var(--line); padding: var(--s
         <button type="button" class="chip" id="chip-unplaced">Not placed</button>
         <button type="button" class="chip" id="chip-edited">Edited</button>
         <button type="button" class="chip" id="chip-added">Added by hand</button>
+        <button type="button" class="chip hidden" id="pins-btn"></button>
       </div>
     </div>
     <div class="booth-list" id="booth-list"></div>
@@ -1007,6 +1016,22 @@ pre.cmd { background: var(--bg); border: 1px solid var(--line); padding: var(--s
       <p class="dialog-note" id="assistant-cost"></p>
     </div>
     <div class="dialog-actions"><button type="button" id="assistant-close">Done</button></div>
+  </div>
+</dialog>
+
+<dialog id="pins-dialog" class="wide">
+  <div class="dialog-body">
+    <h2>Suggested pins</h2>
+    <p>Nothing here is live yet. Accepting a pin makes it an ordinary pending edit: it shows in orange, you can still move or remove it, and it goes live only when you publish.</p>
+    <div class="dialog-actions" style="justify-content:flex-start;margin-top:0">
+      <button type="button" id="pins-map">See them on the map</button>
+      <button type="button" id="pins-accept-all">Accept all</button>
+    </div>
+    <ul class="changes" id="pins-list"></ul>
+    <div class="dialog-actions">
+      <span class="dialog-note" id="pins-progress" style="flex:1 1 auto"></span>
+      <button type="button" class="primary" id="pins-close">Done</button>
+    </div>
   </div>
 </dialog>
 
@@ -1970,6 +1995,7 @@ pre.cmd { background: var(--bg); border: 1px solid var(--line); padding: var(--s
   function setDraft(lat, lon) {
     if (!state.drawer) return;
     state.drawer.draft = { latitude: Number(lat.toFixed(6)), longitude: Number(lon.toFixed(6)) };
+    state.drawer.untouched = false;
     renderDrawer();
   }
 
@@ -1990,7 +2016,7 @@ pre.cmd { background: var(--bg); border: 1px solid var(--line); padding: var(--s
         if (existing) { map.removeLayer(existing); delete markers[booth.name]; }
         return;
       }
-      var mode = focus ? (isFocus ? 'active' : 'dim') : '';
+      var mode = focus ? (isFocus ? 'active' : 'dim') : (state.placements[booth.name] ? 'pending' : '');
       var draggable = isFocus && festivalEditable();
       if (!existing) {
         existing = L.marker([pos.lat, pos.lon], { icon: pinIcon(pos.precision, mode), draggable: true });
@@ -2010,6 +2036,8 @@ pre.cmd { background: var(--bg); border: 1px solid var(--line); padding: var(--s
       existing.setIcon(pinIcon(pos.precision, mode));
       if (existing.dragging) { draggable ? existing.dragging.enable() : existing.dragging.disable(); }
     });
+
+    syncSuggestedMarkers(!focus);
 
     if (draft) {
       if (!draftMarker) {
@@ -2050,8 +2078,10 @@ pre.cmd { background: var(--bg); border: 1px solid var(--line); padding: var(--s
     }
 
     var hint = document.getElementById('drawer-hint');
-    hint.classList.toggle('hidden', !booth || !haveLeaflet);
-    hint.textContent = draft ? 'Drag the orange pin to fine-tune it, then Save location.'
+    var suggested = booth ? 0 : openSuggestions().length;
+    hint.classList.toggle('hidden', !haveLeaflet || (!booth && !suggested));
+    hint.textContent = !booth ? 'White pins with an orange ring are suggestions: click one to review it. Solid orange pins are waiting to be published.'
+      : draft ? 'Drag the orange pin to fine-tune it, then Save location.'
       : pos ? 'Click the map, or drag the pin, to move ' + valueOf(booth, 'name') + '.'
       : 'Click the map where ' + (booth ? valueOf(booth, 'name') : 'the booth') + ' stands.';
 
@@ -2080,8 +2110,14 @@ pre.cmd { background: var(--bg); border: 1px solid var(--line); padding: var(--s
       map.invalidateSize();
       var booth = name ? boothByName(name) : null;
       var pos = booth ? positionOf(booth) : null;
+      var draft = state.drawer && state.drawer.booth === name && state.drawer.draft;
+      if (draft) pos = { lat: draft.latitude, lon: draft.longitude };
       if (pos) map.setView([pos.lat, pos.lon], Math.max(map.getZoom(), 19));
-      else if (!name) map.setView(CENTER, ZOOM);
+      else if (!name && state.drawer && state.drawer.fromPins && pinSuggestions().length) {
+        // Every suggested spot in view, accepted ones included, clear of the hint.
+        map.fitBounds(pinSuggestions().map(function (s) { return [s.latitude, s.longitude]; }),
+          { paddingTopLeft: [40, 40], paddingBottomRight: [40, 110] });
+      } else if (!name) map.setView(CENTER, ZOOM);
     };
     if (wasOpen) settleMap(); else setTimeout(settleMap, 240);
     document.getElementById('drawer-close').focus();
@@ -2095,17 +2131,21 @@ pre.cmd { background: var(--bg); border: 1px solid var(--line); padding: var(--s
   }
 
   function shutDrawer() {
+    var backToPins = state.drawer && state.drawer.fromPins;
     state.drawer = null;
     drawerEl.classList.remove('open');
     scrimEl.classList.remove('open');
     drawerEl.setAttribute('inert', '');
     syncMarkers();
     render();
+    if (backToPins) openPins();
   }
 
   function closeDrawer() {
     if (!state.drawer) return;
-    if (!state.drawer.draft) { shutDrawer(); return; }
+    // A suggested pin nobody has moved is not work to lose: it is still in
+    // the list.
+    if (!state.drawer.draft || state.drawer.untouched) { shutDrawer(); return; }
     ask({
       title: 'Discard this pin?',
       message: 'The new position for ' + state.drawer.booth + ' has not been saved.',
@@ -2149,6 +2189,196 @@ pre.cmd { background: var(--bg); border: 1px solid var(--line); padding: var(--s
     // Esc inside one of the dialogs belongs to that dialog.
     if (document.querySelector('dialog[open]')) return;
     closeDrawer();
+  });
+
+  // ---------- suggested pins ----------
+  // Positions worked out ahead of time for booths nobody has pinned yet
+  // (data/festivals/<key>/pin_suggestions.json). They are shown, never
+  // applied: accepting one writes the same state.placements entry dropping a
+  // pin by hand does, so it is pending, revertible and unpublished until
+  // Publish. A suggestion leaves the build once its booth has a pin of its own.
+  var PIN_SKIPS_KEY = 'epcot-studio-pin-skips-v1' + SCOPE;
+  var PIN_BASIS = {
+    'same-booth': ['Same booth', 'surveyed'], 'same-spot': ['Same spot', 'mapped'],
+    'openstreetmap': ['OpenStreetMap', 'mapped'], 'nearby': ['Approximate', 'unplaced']
+  };
+  var pinSkips = (function () {
+    try {
+      var raw = JSON.parse(localStorage.getItem(PIN_SKIPS_KEY) || '{}');
+      return raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
+    } catch (e) { return {}; }
+  })();
+  var suggestedMarkers = {};
+
+  function pinSuggestions() {
+    if (!RESEARCH || !festivalEditable()) return [];
+    return (LOADED.pin_suggestions || []).filter(function (s) {
+      var booth = boothByName(s.booth);
+      return booth && !isDeleted(booth);
+    });
+  }
+  // Tied to the position, so a better suggestion later is asked about again.
+  function suggestionId(s) { return s.latitude + ',' + s.longitude; }
+  function suggestionState(s) {
+    var p = state.placements[s.booth];
+    if (p) return p.latitude === s.latitude && p.longitude === s.longitude ? 'accepted' : 'moved';
+    return pinSkips[s.booth] === suggestionId(s) ? 'skipped' : 'open';
+  }
+  function openSuggestions() {
+    return pinSuggestions().filter(function (s) { return suggestionState(s) === 'open'; });
+  }
+  function acceptSuggestion(s) {
+    state.placements[s.booth] = { latitude: s.latitude, longitude: s.longitude, placed_at: new Date().toISOString() };
+    save();
+  }
+  function setSkipped(s, skipped) {
+    if (skipped) pinSkips[s.booth] = suggestionId(s); else delete pinSkips[s.booth];
+    try { localStorage.setItem(PIN_SKIPS_KEY, JSON.stringify(pinSkips)); } catch (e) { /* asked again next visit */ }
+  }
+  function metresBetween(a, b) {
+    var k = Math.PI / 180;
+    var y = (a.lat - b.lat) * 111195;
+    var x = (a.lon - b.lon) * 111195 * Math.cos(a.lat * k);
+    return Math.round(Math.sqrt(x * x + y * y));
+  }
+
+  function syncSuggestedMarkers(show) {
+    var wanted = {};
+    if (show) openSuggestions().forEach(function (s) { wanted[s.booth] = s; });
+    Object.keys(suggestedMarkers).forEach(function (name) {
+      if (!wanted[name]) { map.removeLayer(suggestedMarkers[name]); delete suggestedMarkers[name]; }
+    });
+    Object.keys(wanted).forEach(function (name) {
+      if (suggestedMarkers[name]) return;
+      var s = wanted[name];
+      var m = L.marker([s.latitude, s.longitude], { icon: pinIcon('mapped', 'suggested'), zIndexOffset: 500 });
+      m.bindTooltip('Suggested: ' + name, { direction: 'top', offset: [0, -10], className: 'booth-tooltip' });
+      m.on('click', function () { showSuggestion(s, !!(state.drawer && state.drawer.fromPins)); });
+      m.addTo(map);
+      suggestedMarkers[name] = m;
+    });
+  }
+
+  // On the map as an unsaved pin: Save location accepts it, wherever it has
+  // been dragged to by then.
+  function showSuggestion(s, fromPins) {
+    select(s.booth);
+    openDrawer(s.booth);
+    state.drawer.draft = { latitude: s.latitude, longitude: s.longitude };
+    state.drawer.untouched = true;
+    state.drawer.fromPins = fromPins;
+    renderDrawer();
+    if (map) map.setView([s.latitude, s.longitude], Math.max(map.getZoom(), 19));
+  }
+
+  function renderPinsButton() {
+    var n = openSuggestions().length;
+    var b = document.getElementById('pins-btn');
+    b.classList.toggle('hidden', !pinSuggestions().length);
+    b.textContent = n ? 'Suggested pins (' + n + ')' : 'Suggested pins';
+    var id = 'pins:' + (LOADED ? LOADED.key : '');
+    if (n) {
+      notify({
+        id: id, label: 'Suggested pins · ' + LOADED.short, scope: LOADED.key,
+        text: 'There are suggested map pins for you to review. Nothing changes until you accept one and publish.',
+        action: { label: 'Review', run: function () { dismissAlert(id); openPins(); } }
+      });
+    } else {
+      var old = findAlert(id);
+      if (old && !old.dismissed) dismissAlert(id);
+    }
+  }
+
+  function renderPins() {
+    var list = document.getElementById('pins-list');
+    var top = list.scrollTop;
+    list.innerHTML = '';
+    var all = alphabetical(pinSuggestions(), function (s) { return s.booth; });
+    all.forEach(function (s) {
+      var booth = boothByName(s.booth);
+      var status = suggestionState(s);
+      var li = document.createElement('li');
+      if (status !== 'open') li.classList.add('done');
+      var what = document.createElement('div');
+      what.className = 'what';
+      var title = document.createElement('span');
+      title.textContent = valueOf(booth, 'name');
+      what.appendChild(title);
+      var basis = PIN_BASIS[s.basis] || PIN_BASIS.nearby;
+      var pill = document.createElement('span');
+      pill.className = 'pill ' + basis[1];
+      pill.textContent = basis[0];
+      what.appendChild(pill);
+      li.appendChild(what);
+
+      var change = document.createElement('div');
+      change.className = 'change-detail';
+      var has = booth.latitude !== null && booth.latitude !== undefined;
+      change.textContent = (has
+        ? 'Moves ' + metresBetween({ lat: Number(booth.latitude), lon: Number(booth.longitude) }, { lat: s.latitude, lon: s.longitude }) +
+          ' m from its borrowed pin → '
+        : 'Not placed → ') + s.latitude.toFixed(5) + ', ' + s.longitude.toFixed(5);
+      li.appendChild(change);
+      var reason = document.createElement('div');
+      reason.className = 'reason';
+      reason.textContent = s.reason;
+      li.appendChild(reason);
+
+      var actions = document.createElement('div');
+      actions.className = 'proposal-actions';
+      if (status === 'open') {
+        actions.appendChild(button('Accept', 'small', function () { acceptSuggestion(s); render(); renderPins(); }));
+        actions.appendChild(button('Skip', 'small', function () { setSkipped(s, true); render(); renderPins(); }));
+        if (haveLeaflet) {
+          actions.appendChild(button('Show on map', 'small', function () { closePins(); showSuggestion(s, true); }));
+        }
+      } else {
+        var note = document.createElement('span');
+        note.className = 'dialog-note';
+        note.textContent = status === 'accepted' ? 'Accepted, waiting to be published'
+          : status === 'moved' ? 'You placed this one yourself, waiting to be published' : 'Skipped';
+        actions.appendChild(note);
+        // Undoing a pin placed by hand belongs to the map, not this list.
+        if (status !== 'moved') {
+          actions.appendChild(button('Undo', 'small', function () {
+            if (status === 'accepted') { delete state.placements[s.booth]; save(); } else setSkipped(s, false);
+            render();
+            renderPins();
+          }));
+        }
+      }
+      li.appendChild(actions);
+      list.appendChild(li);
+    });
+    list.scrollTop = top;
+    var left = openSuggestions().length;
+    document.getElementById('pins-progress').textContent = left ? left + ' of ' + all.length + ' still to review' : 'All reviewed';
+    document.getElementById('pins-accept-all').disabled = !left;
+    document.getElementById('pins-map').classList.toggle('hidden', !haveLeaflet);
+  }
+
+  function openPins() {
+    var d = document.getElementById('pins-dialog');
+    if (d.open) return;
+    renderPins();
+    closeAlerts();
+    openDialog(d);
+  }
+  function closePins() {
+    var d = document.getElementById('pins-dialog');
+    if (d.close) d.close(); else d.removeAttribute('open');
+  }
+  document.getElementById('pins-btn').addEventListener('click', openPins);
+  document.getElementById('pins-close').addEventListener('click', closePins);
+  document.getElementById('pins-accept-all').addEventListener('click', function () {
+    openSuggestions().forEach(acceptSuggestion);
+    render();
+    renderPins();
+  });
+  document.getElementById('pins-map').addEventListener('click', function () {
+    closePins();
+    openDrawer(null);
+    state.drawer.fromPins = true;
   });
 
   // ---------- filtering ----------
@@ -2994,6 +3224,7 @@ pre.cmd { background: var(--bg); border: 1px solid var(--line); padding: var(--s
   function render() {
     renderFestivals();
     renderResearchNote();
+    renderPinsButton();
     var editable = festivalEditable();
     document.getElementById('layout').classList.toggle('hidden', !editable);
     document.getElementById('festival-empty').classList.toggle('hidden', editable);
