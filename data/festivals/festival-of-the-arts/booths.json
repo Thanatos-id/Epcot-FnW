@@ -20,7 +20,10 @@
       "public_id": "0252bdd3-2aec-57f5-a93d-f122e2012313",
       "sources": [
         "disney-parks-blog-2026"
-      ]
+      ],
+      "latitude": 28.374347,
+      "longitude": -81.548874,
+      "location_precision": "mapped"
     },
     {
       "name": "The Deconstructed Dish",
@@ -29,7 +32,10 @@
       "public_id": "bda281ca-2826-5984-8fd1-8076e9df637f",
       "sources": [
         "disney-parks-blog-2026"
-      ]
+      ],
+      "latitude": 28.373217,
+      "longitude": -81.548134,
+      "location_precision": "mapped"
     },
     {
       "name": "Figment’s Inspiration Station at The Odyssey",
@@ -38,7 +44,10 @@
       "public_id": "3faac404-38f8-5f2c-aa62-d1bfe03d665e",
       "sources": [
         "disney-parks-blog-2026"
-      ]
+      ],
+      "latitude": 28.372471,
+      "longitude": -81.54796,
+      "location_precision": "mapped"
     },
     {
       "name": "El Artista Hambriento",
@@ -60,7 +69,10 @@
       "public_id": "06f91888-c670-5967-ac24-6df0fb000a12",
       "sources": [
         "disney-parks-blog-2026"
-      ]
+      ],
+      "latitude": 28.370719,
+      "longitude": -81.546836,
+      "location_precision": "mapped"
     },
     {
       "name": "The Painted Panda",
@@ -131,10 +143,9 @@
       "name": "Funnel Cake",
       "category": "festival_location",
       "location_description": "The American Adventure",
-      "latitude": 28.367782,
-      "longitude": -81.549857,
-      "location_precision": "anchored",
-      "pinned_from": "Food & Wine 2026: Hops & Barley",
+      "latitude": 28.367987,
+      "longitude": -81.550022,
+      "location_precision": "mapped",
       "public_id": "1290f69a-0bd0-55fe-886a-19330d01ed48",
       "sources": [
         "disney-parks-blog-2026"
@@ -173,7 +184,10 @@
       "public_id": "658ab4f6-e320-5d42-82a2-fb49323f24ab",
       "sources": [
         "disney-parks-blog-2026"
-      ]
+      ],
+      "latitude": 28.368717,
+      "longitude": -81.552352,
+      "location_precision": "mapped"
     },
     {
       "name": "L’Art de la Cuisine Française",
@@ -208,7 +222,10 @@
       "public_id": "4cca1de2-acfb-5578-9d6c-c7935c533787",
       "sources": [
         "disney-parks-blog-2026"
-      ]
+      ],
+      "latitude": 28.371741,
+      "longitude": -81.548559,
+      "location_precision": "mapped"
     },
     {
       "name": "Deco Delights",
@@ -217,7 +234,10 @@
       "public_id": "5ecfdcbf-e038-59b8-842c-b1c1a26fa3bf",
       "sources": [
         "disney-parks-blog-2026"
-      ]
+      ],
+      "latitude": 28.371783,
+      "longitude": -81.55002,
+      "location_precision": "mapped"
     },
     {
       "name": "Pop Eats",
@@ -226,7 +246,10 @@
       "public_id": "72d013d6-1611-577a-98e0-cfb311efb4f8",
       "sources": [
         "disney-parks-blog-2026"
-      ]
+      ],
+      "latitude": 28.371997,
+      "longitude": -81.550099,
+      "location_precision": "mapped"
     },
     {
       "name": "Swirled Showcase",
@@ -248,7 +271,10 @@
       "public_id": "14b372f3-db81-544f-9e5f-a059274d003d",
       "sources": [
         "disney-parks-blog-2026"
-      ]
+      ],
+      "latitude": 28.372684,
+      "longitude": -81.550376,
+      "location_precision": "mapped"
     },
     {
       "name": "Sunshine Seasons",
@@ -257,7 +283,10 @@
       "public_id": "809ef903-3c58-5947-a0f3-4cd81cdfc498",
       "sources": [
         "disney-parks-blog-2026"
-      ]
+      ],
+      "latitude": 28.373985,
+      "longitude": -81.551937,
+      "location_precision": "mapped"
     },
     {
       "name": "Additional Festival Locations",
