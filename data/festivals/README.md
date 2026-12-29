@@ -5,13 +5,13 @@ folder here holds another festival, researched by hand, as files:
 
 | Folder | Edition | Built from |
 |---|---|---|
-| `festival-of-the-arts/` | 2027 (Jan 15 – Mar 1) | Disney's 2026 Foodie Guide, 2026 prices |
+| `festival-of-the-arts/` | 2027 (Jan 15 – Mar 1) | Disney's official 2027 Foodie Guide (published Dec 29), Disney's posted 2027 prices |
 | `flower-and-garden/` | 2027 (Mar 10 – May 31) | Disney's 2026 Foodie Guide, 2026 prices |
 | `festival-of-the-holidays/` | 2026 (Nov 27 – Dec 30) | Disney's official 2026 Foodie Guide (published Nov 12), no prices yet |
 
-Arts and Flower & Garden are the last edition's menu, standing in until Disney
-publishes the next one. Holidays is the festival's own official 2026 menu: its
-`menu_season` equals its `year`, so the guide's "New!" marks are kept as
+Flower & Garden is the last edition's menu, standing in until Disney publishes
+the next one. Arts and Holidays are their festivals' own official menus: their
+`menu_season` equals their `year`, so the guides' "New!" marks are kept as
 `is_new_this_year`. The files in each folder:
 
 | File | What it is |

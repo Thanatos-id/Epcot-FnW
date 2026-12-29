@@ -22,13 +22,6 @@
       "reason": "Your Holidays pin for Holiday Hearth Desserts, which is also at The Odyssey."
     },
     {
-      "booth": "Kringla Bakeri Og Kafe",
-      "latitude": 28.370719,
-      "longitude": -81.546836,
-      "basis": "openstreetmap",
-      "reason": "The permanent bakery in Norway, as mapped on OpenStreetMap."
-    },
-    {
       "booth": "Funnel Cake",
       "latitude": 28.367987,
       "longitude": -81.550022,
@@ -57,7 +50,7 @@
       "reason": "The 2026 Arts festival map marks it where the Food & Wine map marks Shimmering Sips. This is your pin for that booth."
     },
     {
-      "booth": "Pop Eats",
+      "booth": "Pop Eats!",
       "latitude": 28.371997,
       "longitude": -81.550099,
       "basis": "same-spot",
