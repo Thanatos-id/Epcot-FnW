@@ -14,7 +14,7 @@
   "location_notes": [
     "Every booth's location is Disney's own 'Location:' line. Booths back from 2026 keep the pins they had; Cocina Creativa is El Artista Hambriento under its new name and keeps its pin.",
     "Connections Café, Norway Cart, Regal Eagle Smokehouse, Block & Hans, UK Beer Cart and La Poutinerie are the same venues as in Holidays 2026 and reuse those pins (see `pinned_from`).",
-    "Unplaced, because no other festival has a pin for them: Sommerfest (Germany) and Canada Popcorn Cart (Canada)."
+    "Sommerfest and Canada Popcorn Cart are the same venues as in Flower & Garden and reuse those pins (see `pinned_from`)."
   ],
   "sources": {
     "disney-parks-blog-2027-arts": {
@@ -53,7 +53,7 @@
       "used_for": "2027 dates (Jan 15 - Mar 1)."
     }
   },
-  "next_step": "Add a price for Norway's Hazelnut Praline Bolle once Disney posts one, and pin Sommerfest and Canada Popcorn Cart in the Studio.",
+  "next_step": "Add a price for Norway's Hazelnut Praline Bolle once Disney posts one.",
   "photo_pages": [
     {
       "url": "https://disneyparksblog.com/wdw/disney-eats-epcot-international-festival-of-the-arts-foodie-guide/",

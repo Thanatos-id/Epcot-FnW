@@ -195,7 +195,11 @@
       "public_id": "5b726e18-827e-5b5f-8ff7-ab3f5ee9ef11",
       "sources": [
         "disney-parks-blog-2027-arts"
-      ]
+      ],
+      "latitude": 28.36807,
+      "longitude": -81.546999,
+      "location_precision": "mapped",
+      "pinned_from": "Flower & Garden 2027: Sommerfest"
     },
     {
       "name": "L’Arte di Mangiare",
@@ -332,7 +336,11 @@
       "public_id": "ee5a8b07-d024-5b40-ab82-2fe0aecb8e87",
       "sources": [
         "disney-parks-blog-2027-arts"
-      ]
+      ],
+      "latitude": 28.37166,
+      "longitude": -81.551079,
+      "location_precision": "mapped",
+      "pinned_from": "Flower & Garden 2027: Canada Popcorn Cart"
     },
     {
       "name": "Gourmet Landscapes",
