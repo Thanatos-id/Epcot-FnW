@@ -108,11 +108,16 @@ The look is deliberately plain: white and light grey, square corners, 1px
 rules instead of shadows, Inter and Inter Tight, and one colour — orange —
 reserved for "this has changed" and "this is the pin you are placing".
 
+It has a light and a dark theme and follows the device. Every colour that
+differs is a token at the top of the stylesheet, so a new rule should use a
+token rather than a hex value. Map pins keep one set of colours, since the map
+images do. The page asks the Dark Reader extension to leave it alone.
+
 ### Alerts, phones, and the rail
 
 - **Toasts.** Everything the page has to say (a festival's research note,
   publish progress, edits that went live, a storage problem, a newer
-  version) arrives as a light-blue toast at the foot of the screen. Each can
+  version) arrives as a blue toast at the foot of the screen. Each can
   be dismissed. Long ones show three lines with More.
 - **What toasts where.** A festival's own notes toast only on that festival.
   Important alerts, like a failed publish or a newer version, toast wherever

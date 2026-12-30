@@ -818,3 +818,22 @@ def test_a_suggested_pin_only_ever_becomes_an_ordinary_pending_pin():
     assert "state.placements[s.booth] =" in accept
     export = js.split("function buildChangeset() {")[1].split("return changeset;")[0]
     assert "uggestion" not in export
+
+
+def test_studio_follows_the_device_theme() -> None:
+    """Dark overrides tokens only, so it can only name ones light defines."""
+    css = build_studio.TEMPLATE.split("<style>")[1].split("</style>")[0]
+    light = css.split(":root {")[1].split("\n}")[0]
+    dark = css.split("@media (prefers-color-scheme: dark) {")[1].split("\n}")[0]
+    names = re.compile(r"(--[\w-]+):")
+    assert set(names.findall(dark)) <= set(names.findall(light))
+    assert "--on-ink" in dark and "--chevron" in dark
+    assert '<meta name="color-scheme" content="light dark" />' in build_studio.TEMPLATE
+    # White text on an --ink fill disappears once ink is light.
+    assert not re.search(r"(?<![-\w])color: #fff", css)
+
+
+def test_published_studio_has_the_template_styles() -> None:
+    page = (Path(__file__).parents[2] / "docs" / "studio.html").read_text()
+    style = re.compile(r"<style>.*?</style>", re.S)
+    assert style.search(page).group() == style.search(build_studio.TEMPLATE).group()

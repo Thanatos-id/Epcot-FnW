@@ -3,7 +3,9 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="color-scheme" content="light" />
+<meta name="color-scheme" content="light dark" />
+<!-- The page has its own dark theme; this asks Dark Reader to leave it alone. -->
+<meta name="darkreader-lock" />
 <!-- This page can hold a GitHub token and an API key in its browser storage,
      so it says exactly what it may run and where it may send anything. No
      script from another host (Leaflet is vendored), and requests only to
@@ -19,14 +21,16 @@
 <meta name="apple-mobile-web-app-title" content="Studio" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
-<meta name="theme-color" content="#ffffff" />
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#1b1b1a" media="(prefers-color-scheme: dark)" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="" />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Inter+Tight:wght@600;700&display=swap" />
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css" />
 <style>
-/* One light palette, flat and square. Separation comes from 1px rules and
-   white on grey, never from shadow or rounding; colour is reserved for one
+/* Two palettes, light and dark, following the device. Every colour that
+   differs between them is a token here, so a rule never names a theme.
+   Flat and square: separation comes from 1px rules and surface on ground, never from shadow or rounding; colour is reserved for one
    job - the orange that says "this has changed" or "this pin is the one you
    are placing" - so it is never decoration. */
 :root {
@@ -35,6 +39,13 @@
   --ink: #111111; --ink-2: #525252; --ink-3: #8a8a88;
   --accent: #111111; --signal: #e85d04; --signal-soft: #fff4ec;
   --good: #2f7d4f; --warn: #b42318;
+  /* Text on an --ink fill, and that fill when hovered. */
+  --on-ink: #ffffff; --ink-hover: #000000;
+  --scrim: rgba(17, 17, 17, 0.24); --scrim-dialog: rgba(17, 17, 17, 0.32); --glass: rgba(255, 255, 255, 0.8);
+  --note-bg: #eaf3fe; --note-line: #b9d4f5; --note-ink: #12355f; --note-strong: #2f6fd1;
+  /* Pins sit on map imagery, which has no dark version, so neither do they. */
+  --pin: #111111; --pin-soft: #8a8a88; --pin-good: #2f7d4f; --pin-signal: #e85d04;
+  --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23525252' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   --radius: 0;
   --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px;
   /* One size for everything you can click or type into. Buttons, inputs,
@@ -50,6 +61,19 @@
   --font: "Inter", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
   --font-head: "Inter Tight", "Inter", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
   --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #121212; --surface: #1b1b1a; --surface-2: #222221;
+    --line: #2f2f2d; --line-strong: #4a4a47;
+    --ink: #f2f2f0; --ink-2: #bcbcb8; --ink-3: #969692;
+    --accent: #f2f2f0; --signal: #ff7f33; --signal-soft: #38210f;
+    --good: #63c08a; --warn: #ff8a80;
+    --on-ink: #111111; --ink-hover: #ffffff;
+    --scrim: rgba(0, 0, 0, 0.6); --scrim-dialog: rgba(0, 0, 0, 0.6); --glass: rgba(27, 27, 26, 0.8);
+    --note-bg: #14253c; --note-line: #2d4c76; --note-ink: #d3e4fb; --note-strong: #86b5f7;
+    --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23bcbcb8' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  }
 }
 @media (pointer: coarse) { :root { --control: 40px; } }
 
@@ -83,13 +107,13 @@ button, .tag-toggle, .tag-edit {
 button.icon { min-width: 0; width: var(--control); padding: 0; }
 button:hover { border-color: var(--ink); }
 button:disabled { opacity: 0.4; cursor: default; border-color: var(--line-strong); }
-button.primary { background: var(--ink); border-color: var(--ink); color: #fff; }
-button.primary:hover { background: #000; }
+button.primary { background: var(--ink); border-color: var(--ink); color: var(--on-ink); }
+button.primary:hover { background: var(--ink-hover); }
 button.quiet { border-color: transparent; background: transparent; color: var(--ink-2); }
 button.quiet:hover { color: var(--ink); border-color: transparent; text-decoration: underline; }
 button.danger { color: var(--warn); }
 button.chip { color: var(--ink-2); }
-button.chip.active { background: var(--ink); border-color: var(--ink); color: #fff; }
+button.chip.active { background: var(--ink); border-color: var(--ink); color: var(--on-ink); }
 .linkish, .tag-done { color: var(--ink-2); }
 .linkish:hover, .tag-done:hover { color: var(--ink); }
 input[type="search"], input[type="text"], input[type="number"], input[type="date"], select, textarea {
@@ -128,7 +152,7 @@ body.shell {
   height: calc(var(--control) - 2px); min-width: 0; color: var(--ink-2);
 }
 .festivals button:last-child, .segmented button:last-child { border-right: none; }
-.festivals button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+.festivals button[aria-pressed="true"] { background: var(--ink); color: var(--on-ink); }
 .festivals button .dot { width: 5px; height: 5px; background: currentColor; opacity: 0.5; }
 /* Short names ("F&G") whenever the full ones do not fit the bar, at any
    width: fitBar() measures and sets the class. A bar too narrow even for
@@ -146,7 +170,7 @@ body.shell {
 .ptr {
   position: fixed; left: 50%; top: env(safe-area-inset-top, 0px); z-index: 1500;
   display: flex; align-items: center; gap: var(--s2); padding: 6px 14px; border-radius: 999px;
-  background: var(--ink); color: #fff; font-size: 13px; white-space: nowrap; pointer-events: none;
+  background: var(--ink); color: var(--on-ink); font-size: 13px; white-space: nowrap; pointer-events: none;
   transform: translate(-50%, -120%); transition: transform 0.18s ease; box-shadow: 0 4px 14px rgba(0,0,0,0.18);
 }
 .ptr.pulling { transition: none; }
@@ -179,9 +203,6 @@ body.shell {
    clear of the work: the panes scroll far enough to bring their last row
    above them, the open map drawer hides them, and on a phone they sit above
    the rail's Add booth button. */
-:root {
-  --note-bg: #eaf3fe; --note-line: #b9d4f5; --note-ink: #12355f; --note-strong: #2f6fd1;
-}
 .toasts {
   position: fixed; z-index: 1300; right: var(--s5); bottom: calc(var(--s5) + env(safe-area-inset-bottom, 0px));
   width: min(440px, calc(100vw - 2 * var(--s4))); display: flex; flex-direction: column; gap: var(--s2);
@@ -202,7 +223,7 @@ body.shell {
 .toast.bad .toast-label, .alert-item.bad .alert-label { color: var(--warn); }
 .toast-actions { display: flex; flex-direction: column; gap: var(--s1); align-items: flex-end; flex: none; }
 .toast-actions a { color: var(--note-ink); font-size: 12.5px; }
-.toast button { height: 28px; min-width: 0; font-size: 12.5px; padding: 0 10px; background: #fff; border-color: var(--note-line); }
+.toast button { height: 28px; min-width: 0; font-size: 12.5px; padding: 0 10px; background: var(--surface); border-color: var(--note-line); }
 .toast button.toast-close { width: 28px; padding: 0; background: transparent; border-color: transparent; color: var(--note-ink); font-size: 18px; }
 .toast button.toast-close:hover { border-color: var(--note-line); }
 .drawer.open ~ .toasts { display: none; }
@@ -211,7 +232,7 @@ button.bell { position: relative; }
 .bell-dot { position: absolute; top: 5px; right: 5px; width: 8px; height: 8px; background: var(--note-strong); border-radius: 50%; }
 button.bell.unread { background: var(--note-bg); border-color: var(--note-line); color: var(--note-ink); }
 button.bell.urgent { background: var(--note-bg); border-color: var(--note-strong); color: var(--note-strong); }
-button.bell.urgent .bell-dot { background: var(--signal); box-shadow: 0 0 0 2px #fff; }
+button.bell.urgent .bell-dot { background: var(--signal); box-shadow: 0 0 0 2px var(--surface); }
 .alerts-panel { width: min(380px, calc(100vw - 2 * var(--s4))); max-height: min(70vh, 560px); }
 .alerts-head { display: flex; align-items: center; justify-content: space-between; padding: 4px 4px 4px var(--s3); border-bottom: 1px solid var(--line); }
 .alerts-head button { height: 30px; }
@@ -256,9 +277,9 @@ button.bell.urgent .bell-dot { background: var(--signal); box-shadow: 0 0 0 2px 
    open keeps its own look, so the two never read the same. Only where a
    pointer can actually hover: a tap on a phone would leave it stuck. */
 @media (hover: hover) {
-  .booth-item:not(.selected):hover { background: var(--ink); border-left-color: var(--ink); color: #fff; }
+  .booth-item:not(.selected):hover { background: var(--ink); border-left-color: var(--ink); color: var(--on-ink); }
   .booth-item:not(.selected):hover .booth-item-count,
-  .booth-item:not(.selected):hover .booth-item-meta { color: rgba(255, 255, 255, 0.72); }
+  .booth-item:not(.selected):hover .booth-item-meta { color: color-mix(in srgb, var(--on-ink) 72%, transparent); }
 }
 .booth-item.deleted { opacity: 0.45; }
 .booth-item-name { font-weight: 500; font-size: 13.5px; overflow-wrap: anywhere; }
@@ -340,7 +361,7 @@ button.bell.urgent .bell-dot { background: var(--signal); box-shadow: 0 0 0 2px 
 .thumb-empty-label { color: var(--ink-3); font-size: 10.5px; letter-spacing: 0.06em; text-transform: uppercase; }
 .thumb .badge {
   position: absolute; left: 0; bottom: 0; right: 0; font-size: 10px; font-weight: 600;
-  letter-spacing: 0.06em; text-transform: uppercase; padding: 2px 6px; background: var(--signal); color: #fff;
+  letter-spacing: 0.06em; text-transform: uppercase; padding: 2px 6px; background: var(--signal); color: var(--on-ink);
 }
 .photo-actions { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s1); margin-top: var(--s2); }
 .photo-actions button { min-width: 0; padding: 0; }
@@ -374,7 +395,7 @@ select.cell-input { width: auto; }
    the edited-field tint keeps its colour and the chevron both. */
 select, select.cell-input, select.cell-input.changed {
   -webkit-appearance: none; appearance: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23525252' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-image: var(--chevron);
   background-repeat: no-repeat;
   background-position: right var(--control-px) center;
   background-size: 10px 6px;
@@ -388,7 +409,7 @@ select, select.cell-input, select.cell-input.changed {
 .tag-edit { color: var(--ink-2); }
 .tag-empty { color: var(--ink-3); padding: 0 var(--s1); }
 .tag-toggle { color: var(--ink-2); }
-.tag-toggle.on { background: var(--ink); border-color: var(--ink); color: #fff; }
+.tag-toggle.on { background: var(--ink); border-color: var(--ink); color: var(--on-ink); }
 .tag-toggle.changed { box-shadow: inset 0 -2px 0 var(--signal); }
 .row-actions { display: flex; gap: var(--s2); justify-content: flex-end; }
 .empty-state { padding: var(--s6) var(--s4); text-align: center; color: var(--ink-3); font-size: 13px; }
@@ -398,7 +419,7 @@ select, select.cell-input, select.cell-input.changed {
    from the right with the booth it is about, holds a draft pin until Save,
    and puts everything back where it was on Close. */
 .scrim {
-  position: fixed; inset: 0; background: rgba(17,17,17,0.24); z-index: 1300;
+  position: fixed; inset: 0; background: var(--scrim); z-index: 1300;
   opacity: 0; pointer-events: none; transition: opacity 220ms ease-out;
 }
 .scrim.open { opacity: 1; pointer-events: auto; }
@@ -418,7 +439,7 @@ select, select.cell-input, select.cell-input.changed {
 .segmented {
   display: inline-flex; border: 1px solid var(--line-strong); border-radius: var(--control-radius); overflow: hidden;
 }
-.segmented button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+.segmented button[aria-pressed="true"] { background: var(--ink); color: var(--on-ink); }
 .drawer-body { position: relative; min-height: 0; background: var(--bg); }
 #map { position: absolute; inset: 0; }
 #map.placing, #map.placing .leaflet-container { cursor: crosshair; }
@@ -440,17 +461,18 @@ select, select.cell-input, select.cell-input.changed {
 
 .leaflet-container { font-family: var(--font); background: var(--bg); }
 .leaflet-bar { border: 1px solid var(--ink) !important; box-shadow: none !important; border-radius: var(--control-radius) !important; overflow: hidden; }
+.leaflet-container a { color: var(--ink); }
 .leaflet-bar a {
-  color: var(--ink) !important; border-bottom-color: var(--line) !important; border-radius: 0 !important;
+  background-color: var(--surface) !important; color: var(--ink) !important; border-bottom-color: var(--line) !important; border-radius: 0 !important;
   width: var(--control) !important; height: var(--control) !important; line-height: var(--control) !important;
 }
-.leaflet-control-attribution { background: rgba(255,255,255,0.8) !important; font-size: 10px; }
+.leaflet-control-attribution { background: var(--glass) !important; color: var(--ink-2); font-size: 10px; }
 .booth-pin span { display: block; width: 12px; height: 12px; border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(0,0,0,0.5); }
 .booth-pin.dim span { opacity: 0.55; }
-.booth-pin.active span { width: 18px; height: 18px; background: var(--signal) !important; box-shadow: 0 0 0 1px #000; }
-.booth-pin.draft span { width: 18px; height: 18px; background: var(--signal) !important; border-color: #000; }
-.booth-pin.pending span { background: var(--signal) !important; }
-.booth-pin.suggested span { background: #fff !important; border: 3px solid var(--signal); box-shadow: 0 0 0 1px #000; }
+.booth-pin.active span { width: 18px; height: 18px; background: var(--pin-signal) !important; box-shadow: 0 0 0 1px #000; }
+.booth-pin.draft span { width: 18px; height: 18px; background: var(--pin-signal) !important; border-color: #000; }
+.booth-pin.pending span { background: var(--pin-signal) !important; }
+.booth-pin.suggested span { background: #fff !important; border: 3px solid var(--pin-signal); box-shadow: 0 0 0 1px #000; }
 #pins-dialog .changes { max-height: 52vh; }
 #pins-dialog .changes li.done { opacity: 1; }
 #pins-dialog .changes li.done .what, #pins-dialog .changes li.done .change-detail, #pins-dialog .changes li.done .reason { opacity: 0.55; }
@@ -468,7 +490,7 @@ dialog {
   /* Always scrollable inside the screen, phone or landscape alike. */
   max-height: calc(100dvh - 24px); overflow-y: auto; overscroll-behavior: contain;
 }
-dialog::backdrop { background: rgba(17,17,17,0.32); }
+dialog::backdrop { background: var(--scrim-dialog); }
 dialog.wide { max-width: min(860px, 96vw); }
 #assistant-dialog .changes { max-height: 46vh; }
 .changes .reason { color: var(--ink-3); font-size: 12px; margin-top: 2px; }
@@ -1757,11 +1779,11 @@ pre.cmd { background: var(--bg); border: 1px solid var(--line); padding: var(--s
     return { lat: Number(lat), lon: Number(booth.longitude), precision: booth.location_precision || 'anchored' };
   }
 
-  var PIN_COLOR = { mapped: 'var(--ink)', anchored: 'var(--ink-3)', surveyed: 'var(--good)' };
+  var PIN_COLOR = { mapped: 'var(--pin)', anchored: 'var(--pin-soft)', surveyed: 'var(--pin-good)' };
   function pinIcon(precision, mode) {
     return L.divIcon({
       className: 'booth-pin' + (mode ? ' ' + mode : ''),
-      html: '<span style="background:' + (PIN_COLOR[precision] || 'var(--ink-3)') + '"></span>',
+      html: '<span style="background:' + (PIN_COLOR[precision] || 'var(--pin-soft)') + '"></span>',
       iconSize: [18, 18], iconAnchor: [9, 9]
     });
   }
